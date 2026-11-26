@@ -1,0 +1,25 @@
+# Demo clinic template (synthetic). Spanish by default, different hours and services.
+slug: sonrisa
+name: Clínica Dental Sonrisa
+timezone: America/Los_Angeles
+default_language: es
+address: "455 East Cesar Chavez Avenue, Los Angeles, CA 90012"
+public_phone: "+1 213 555 0177"
+transfer_number: "+12135550188"
+emergency_number: "911"
+hours:
+  tue: [["10:00", "19:00"]]
+  wed: [["10:00", "19:00"]]
+  thu: [["10:00", "19:00"]]
+  fri: [["10:00", "19:00"]]
+  sat: [["09:00", "15:00"]]
+services:
+  - {code: limpieza, name: "Limpieza y revisión", duration_min: 45}
+  - {code: urgencia, name: "Consulta de urgencia por dolor", duration_min: 30}
+  - {code: ortodoncia, name: "Consulta de ortodoncia", duration_min: 45}
+  - {code: extraccion, name: "Extracción simple", duration_min: 60}
+insurance_accepted: [Denti-Cal, Delta Dental, United Concordia]
+practitioners:
+  - {name: "Dra. Lucía Herrera"}
+agent_overrides:
+  - "Many callers prefer Spanish; English and Russian are also fine."

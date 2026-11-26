@@ -1,0 +1,19 @@
+code: es
+name: Spanish
+greeting: "Gracias por llamar a {clinic_name}. Soy el asistente de inteligencia artificial de la clínica y esta llamada se graba para control de calidad. ¿En qué puedo ayudarle?"
+lines:
+  emergency_transfer: "Eso suena urgente. Le comunico ahora mismo con nuestro equipo. Si su vida corre peligro, cuelgue y llame al {emergency_number}."
+  emergency_after_hours: "Eso suena urgente. La clínica está cerrada en este momento, así que he marcado su caso para que el equipo le devuelva la llamada lo antes posible. Si su vida corre peligro, cuelgue y llame al {emergency_number}."
+  clinical_transfer: "Esa pregunta la debe responder nuestro equipo clínico. Le comunico con alguien que pueda ayudarle."
+  silence_goodbye: "No he escuchado nada en un rato, así que voy a terminar la llamada. Puede volver a llamar cuando quiera. Adiós."
+
+# Patterns run on lowercased text with Latin accents stripped (é -> e, ñ -> n).
+safety_rules:
+  - {id: breathing, reason: emergency, all: ["(no puedo|me cuesta|dificultad para|problemas para) (respirar|tragar)"]}
+  - {id: swelling_pain, reason: emergency, all: ["(hinchad|inflamad|hinchazon|inflamacion)", "(dolor|duele|duelen|doliendo)"]}
+  - {id: swelling_face, reason: emergency, all: ["(cara|mandibula|mejilla|cuello|ojo) (esta |se )?(hinchad|inflamad)"]}
+  - {id: bleeding, reason: emergency, all: ["(no (me )?para de sangrar|no deja de sangrar|sangra mucho|sangrando mucho|mucha sangre)"]}
+  - {id: trauma, reason: emergency, all: ["(se me cayo un diente|se me salio un diente|me golpe|golpe en la (cara|boca)|accidente|me rompi la mandibula|fractura)"]}
+  - {id: fever, reason: emergency, all: ["(fiebre|calentura)", "(diente|muela|encia|mandibula|boca|hinchad|dolor)"]}
+  - {id: medication, reason: clinical_question, all: ["(puedo|debo|deberia) (tomar|darle|usar).{0,15}(ibuprofeno|paracetamol|aspirina|antibiotico|amoxicilina|analgesico|medicamento|medicina|pastilla)"]}
+  - {id: dosage, reason: clinical_question, all: ["(cuanto|cuantas|que dosis|dosis).{0,30}(ibuprofeno|paracetamol|antibiotico|analgesico|medicamento|pastilla)"]}

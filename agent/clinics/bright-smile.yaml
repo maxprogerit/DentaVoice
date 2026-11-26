@@ -1,0 +1,29 @@
+# Demo clinic template (synthetic). Used by the seed script and the eval harness.
+slug: bright-smile
+name: Bright Smile Dental
+timezone: America/New_York
+default_language: en
+address: "1200 Market Street, Suite 300, Philadelphia, PA 19107"
+public_phone: "+1 215 555 0142"
+transfer_number: "+12155550199"
+emergency_number: "911"
+# Weekday keys mon..sun, each a list of [open, close] in local 24h time. Missing = closed.
+hours:
+  mon: [["08:00", "17:00"]]
+  tue: [["08:00", "17:00"]]
+  wed: [["08:00", "19:00"]]
+  thu: [["08:00", "17:00"]]
+  fri: [["08:00", "15:00"]]
+  sat: [["09:00", "13:00"]]
+services:
+  - {code: exam_cleaning, name: "Checkup and cleaning", duration_min: 60}
+  - {code: emergency_exam, name: "Urgent tooth pain visit", duration_min: 30}
+  - {code: filling, name: "Filling", duration_min: 60}
+  - {code: whitening, name: "Teeth whitening", duration_min: 90}
+  - {code: consult, name: "New patient consultation", duration_min: 30}
+insurance_accepted: [Delta Dental, Cigna, Aetna, MetLife, Guardian]
+practitioners:
+  - {name: "Dr. Alicia Moreno"}
+  - {name: "Dr. James Chen"}
+agent_overrides:
+  - "Free parking is available in the garage on 12th Street."

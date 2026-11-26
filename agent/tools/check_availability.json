@@ -1,0 +1,24 @@
+{
+  "name": "check_availability",
+  "description": "Find open appointment slots for a service. Returns up to three options in the clinic's local time. Only offer times returned by this tool.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "service_code": {
+        "type": "string",
+        "description": "Service code from the clinic's service list, e.g. 'cleaning'."
+      },
+      "preferred_date": {
+        "type": "string",
+        "description": "Earliest acceptable date, YYYY-MM-DD, in clinic local time. Use today's date if the caller has no preference."
+      },
+      "time_of_day": {
+        "type": "string",
+        "enum": ["morning", "afternoon", "any"],
+        "description": "Preferred part of the day."
+      }
+    },
+    "required": ["service_code", "preferred_date", "time_of_day"],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "book_appointment",
+  "description": "Book an appointment. Call only after reading back the service, date, time and name and getting a clear yes from the caller.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "service_code": {"type": "string", "description": "Service code from the clinic's service list."},
+      "start": {
+        "type": "string",
+        "description": "Slot start exactly as returned by check_availability, local time, format YYYY-MM-DDTHH:MM."
+      },
+      "patient_name": {"type": "string", "description": "Caller's full name."},
+      "callback_phone": {"type": "string", "description": "Callback phone number, digits only with optional leading +."},
+      "reason_category": {
+        "type": "string",
+        "enum": ["checkup_cleaning", "toothache", "broken_or_chipped_tooth", "cosmetic", "orthodontic_consult", "follow_up", "other"],
+        "description": "Broad reason for the visit. Never record symptoms in detail."
+      }
+    },
+    "required": ["service_code", "start", "patient_name", "callback_phone", "reason_category"],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "get_clinic_info",
+  "description": "Look up clinic facts: opening hours, address, services with durations, accepted insurance. Use when the caller asks about one of these and the answer is not already clear from the clinic facts.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "enum": ["hours", "location", "services", "insurance", "all"],
+        "description": "Which facts to return."
+      }
+    },
+    "required": ["topic"],
+    "additionalProperties": false
+  }
+}

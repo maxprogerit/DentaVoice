@@ -1,0 +1,17 @@
+{
+  "name": "reschedule_appointment",
+  "description": "Move the caller's next upcoming appointment to a new slot. Call check_availability first, read back the change, and get a clear yes.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "patient_name": {"type": "string", "description": "Name the appointment was booked under."},
+      "callback_phone": {"type": "string", "description": "Phone number the appointment was booked with."},
+      "new_start": {
+        "type": "string",
+        "description": "New slot start as returned by check_availability, local time, YYYY-MM-DDTHH:MM."
+      }
+    },
+    "required": ["patient_name", "callback_phone", "new_start"],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,43 @@
+# DentaVoice agent definition. Single source of truth for:
+#   - the Vapi assistant (pushed by `uv run python -m app.vapi.sync`)
+#   - the text simulator (backend/app/simulator)
+#   - the eval harness (backend/app/evals)
+# Bump `version` on every behavior change; it is stored on each call record.
+version: 1
+name: dentavoice-receptionist
+
+models:
+  # Fastest Claude model Vapi currently lists for provider "anthropic"
+  # (verified against Vapi's OpenAPI AnthropicModel.model enum, 2026-11-26).
+  production: claude-haiku-5-5
+  # Evals default to the cheap model; `--model production` switches.
+  # They are the same model today because Haiku 5.5 is both the fastest and the cheapest.
+  cheap: claude-haiku-5-5
+  # The LLM that plays the scripted caller in evals.
+  eval_caller: claude-haiku-5-5
+  # Effort for the receptionist model. Low keeps voice turns fast.
+  effort: low
+  max_tokens: 1024
+
+voice:
+  # Deepgram Nova-3 with language "multi" code-switches between en/es/ru, which is what
+  # lets one assistant auto-switch languages mid-call.
+  transcriber: {provider: deepgram, model: nova-3, language: multi}
+  # ElevenLabs Flash v2.5: lowest-latency ElevenLabs model; covers en, es, ru.
+  voice: {provider: 11labs, model: eleven_flash_v2_5, voiceId: sarah}
+
+limits:
+  max_duration_seconds: 300      # cost guardrail: 5 minute hard cap
+  silence_timeout_seconds: 20    # customer.speech.timeout hook -> say goodbye + endCall
+
+# Tool schemas live in agent/tools/<name>.json (Anthropic tool format).
+tools:
+  - get_clinic_info
+  - check_availability
+  - book_appointment
+  - reschedule_appointment
+  - cancel_appointment
+  - transfer_to_staff
+
+# Languages the agent is tested in. Adding one = agent/languages/<code>.yaml + eval scenarios.
+languages: [en, es, ru]

@@ -1,0 +1,22 @@
+{
+  "name": "transfer_to_staff",
+  "description": "Hand the call to clinic staff. Use immediately for emergencies and clinical questions, and whenever the caller asks for a person, is upset, you misunderstood twice, the request is out of scope, or you are unsure. If the clinic is closed, this takes a message for the front desk instead.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "reason": {
+        "type": "string",
+        "enum": ["emergency", "clinical_question", "caller_request", "angry_caller", "misunderstanding", "out_of_scope", "low_confidence"],
+        "description": "Why the call is being transferred."
+      },
+      "summary": {
+        "type": "string",
+        "description": "One short sentence for staff about what the caller needs. No medical details beyond the reason."
+      },
+      "caller_name": {"type": "string", "description": "Caller's name if known, else empty string."},
+      "callback_phone": {"type": "string", "description": "Callback number if known, else empty string."}
+    },
+    "required": ["reason", "summary", "caller_name", "callback_phone"],
+    "additionalProperties": false
+  }
+}

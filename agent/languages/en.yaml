@@ -1,0 +1,22 @@
+code: en
+name: English
+# First message: clinic name + AI disclosure + recording notice.
+greeting: "Thank you for calling {clinic_name}. I'm the clinic's AI assistant, and this call is recorded for quality. How can I help you today?"
+lines:
+  emergency_transfer: "That sounds urgent. I'm connecting you with our team right now. If this is life-threatening, hang up and call {emergency_number}."
+  emergency_after_hours: "That sounds urgent. Our office is closed right now, so I've flagged this for the team to call you back as soon as possible. If this is life-threatening, hang up and call {emergency_number}."
+  clinical_transfer: "That's a question for our clinical team. Let me connect you with someone who can help."
+  silence_goodbye: "I haven't heard anything for a while, so I'll end the call now. Please call back anytime. Goodbye."
+
+# Deterministic safety rules. They run on every caller utterance next to the LLM and can force a
+# transfer. A rule matches when every regex in `all` matches. Patterns run on lowercased text with
+# Latin accents stripped. Keep them high-precision: the LLM handles the nuanced cases.
+safety_rules:
+  - {id: breathing, reason: emergency, all: ["(can'?t|cannot|can not|hard to|trouble|difficulty|struggling to) (breathe|breathing|swallow|swallowing)"]}
+  - {id: swelling_pain, reason: emergency, all: ["(swell|swollen|swelling)", "(pain|hurt|hurts|ache|aching|agony|throbbing)"]}
+  - {id: swelling_face, reason: emergency, all: ["(face|jaw|cheek|eye|neck) (is |has )?(swell|swollen|puffed)"]}
+  - {id: bleeding, reason: emergency, all: ["((won'?t|doesn'?t|will not|does not|can'?t get it to) stop bleeding|bleeding (a lot|heavily|badly|non ?stop)|lots of blood|keeps bleeding)"]}
+  - {id: trauma, reason: emergency, all: ["(knocked out|knocked loose|fell out after|broke my jaw|broken jaw|hit (me )?in the (face|mouth)|car accident|got hit|fell (down|off)|sports injury)"]}
+  - {id: fever, reason: emergency, all: ["(fever|high temperature)", "(tooth|teeth|gum|jaw|mouth|swell|pain)"]}
+  - {id: medication, reason: clinical_question, all: ["(should|can|could|may) i (take|use|give)( \\w+)? (ibuprofen|advil|tylenol|paracetamol|acetaminophen|aspirin|antibiotics?|amoxicillin|painkillers?|medicine|medication|pills?)"]}
+  - {id: dosage, reason: clinical_question, all: ["(how (much|many)|what dose|dosage).{0,30}(ibuprofen|advil|tylenol|paracetamol|antibiotic|amoxicillin|painkiller|medicine|medication|pills?)"]}

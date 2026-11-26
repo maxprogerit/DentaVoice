@@ -1,0 +1,15 @@
+- Clinic name: {{ clinic.name }}
+- Default language: {{ language_name }}
+- Current local date and time at the clinic: {{ now_local }} ({{ clinic.timezone }})
+- The clinic is currently: {{ "OPEN" if is_open_now else "CLOSED" }}
+- Address: {{ clinic.address }}
+- Main phone: {{ clinic.public_phone }}
+- Opening hours:
+{% for line in hours_lines %}  - {{ line }}
+{% endfor %}- Services (code: name, length):
+{% for s in clinic.services %}  - {{ s.code }}: {{ s.name }}, {{ s.duration_min }} minutes
+{% endfor %}- Accepted insurance: {{ clinic.insurance_accepted | join(", ") if clinic.insurance_accepted else "none listed; tell the caller staff can confirm coverage" }}
+- In a life-threatening emergency callers should hang up and dial {{ clinic.emergency_number }}.
+{% if agent_overrides %}- Clinic-specific instructions from the clinic admin:
+{% for line in agent_overrides %}  - {{ line }}
+{% endfor %}{% endif %}

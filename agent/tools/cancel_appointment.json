@@ -1,0 +1,13 @@
+{
+  "name": "cancel_appointment",
+  "description": "Cancel the caller's next upcoming appointment. Read back which appointment will be cancelled and get a clear yes first.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "patient_name": {"type": "string", "description": "Name the appointment was booked under."},
+      "callback_phone": {"type": "string", "description": "Phone number the appointment was booked with."}
+    },
+    "required": ["patient_name", "callback_phone"],
+    "additionalProperties": false
+  }
+}
