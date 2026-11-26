@@ -354,12 +354,151 @@ function SettingsForm({ data }: { data: ClinicSettings }) {
               )}
             </div>
           )}
-          <div className="text-sm">
-            <span className="text-muted-foreground">{t("practitioners")}: </span>
-            {data.practitioners.map((p) => p.name).join(", ")}
-          </div>
+          {isAdmin && <OpenDentalConnect connected={!!data.integrations.open_dental} />}
+          <Practitioners data={data} isAdmin={isAdmin} />
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+function OpenDentalConnect({ connected }: { connected: boolean }) {
+  const t = useTranslations("Settings");
+  const qc = useQueryClient();
+  const [customerKey, setCustomerKey] = useState("");
+  const [opNum, setOpNum] = useState("1");
+
+  async function connect(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await api("/integrations/open-dental", {
+        method: "PUT",
+        body: { customer_key: customerKey, op_num: Number(opNum) },
+      });
+      setCustomerKey("");
+      toast.success(t("openDentalConnected"));
+      await qc.invalidateQueries({ queryKey: ["clinic"] });
+    } catch (err) {
+      toast.error(errorText(err));
+    }
+  }
+
+  async function disconnect() {
+    await api("/integrations/open-dental", { method: "DELETE" });
+    await qc.invalidateQueries({ queryKey: ["clinic"] });
+  }
+
+  if (connected) {
+    return (
+      <div className="flex items-center gap-3 text-sm">
+        <span>{t("openDentalConnected")}</span>
+        <Button variant="outline" size="sm" onClick={disconnect}>
+          {t("disconnectGoogle")}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={connect} className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="od-key">{t("openDentalKey")}</Label>
+        <Input
+          id="od-key"
+          type="password"
+          autoComplete="off"
+          className="h-8 w-64"
+          required
+          minLength={8}
+          value={customerKey}
+          onChange={(e) => setCustomerKey(e.target.value)}
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="od-op">{t("openDentalOp")}</Label>
+        <Input
+          id="od-op"
+          type="number"
+          min={1}
+          className="h-8 w-24"
+          value={opNum}
+          onChange={(e) => setOpNum(e.target.value)}
+        />
+      </div>
+      <Button type="submit" size="sm">
+        {t("connectOpenDental")}
+      </Button>
+    </form>
+  );
+}
+
+function Practitioners({ data, isAdmin }: { data: ClinicSettings; isAdmin: boolean }) {
+  const t = useTranslations("Settings");
+  const qc = useQueryClient();
+  const [rows, setRows] = useState(() => data.practitioners);
+
+  async function save(i: number) {
+    const p = rows[i];
+    try {
+      await api(`/clinic/practitioners/${p.id}`, {
+        method: "PUT",
+        body: {
+          name: p.name,
+          active: p.active,
+          external_provider_id: p.external_provider_id || null,
+          external_calendar_id: p.external_calendar_id || null,
+        },
+      });
+      toast.success(t("practitionerSaved"));
+      await qc.invalidateQueries({ queryKey: ["clinic"] });
+    } catch (err) {
+      toast.error(errorText(err));
+    }
+  }
+
+  const update = (i: number, patch: Partial<ClinicSettings["practitioners"][number]>) =>
+    setRows(rows.map((r, j) => (i === j ? { ...r, ...patch } : r)));
+
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-medium">{t("practitioners")}</span>
+      <div className="text-muted-foreground grid grid-cols-[1fr_8rem_14rem_auto] gap-2 text-xs">
+        <span>{t("serviceName")}</span>
+        <span>{t("provNum")}</span>
+        <span>{t("calendarId")}</span>
+        <span />
+      </div>
+      {rows.map((p, i) => (
+        <div key={p.id} className="grid grid-cols-[1fr_8rem_14rem_auto] items-center gap-2">
+          <Input
+            className="h-8"
+            aria-label={t("serviceName")}
+            disabled={!isAdmin}
+            value={p.name}
+            onChange={(e) => update(i, { name: e.target.value })}
+          />
+          <Input
+            className="h-8"
+            aria-label={t("provNum")}
+            inputMode="numeric"
+            disabled={!isAdmin}
+            value={p.external_provider_id ?? ""}
+            onChange={(e) => update(i, { external_provider_id: e.target.value })}
+          />
+          <Input
+            className="h-8"
+            aria-label={t("calendarId")}
+            disabled={!isAdmin}
+            placeholder="primary"
+            value={p.external_calendar_id ?? ""}
+            onChange={(e) => update(i, { external_calendar_id: e.target.value })}
+          />
+          {isAdmin && (
+            <Button size="sm" variant="outline" onClick={() => save(i)}>
+              {t("save")}
+            </Button>
+          )}
+        </div>
+      ))}
     </div>
   );
 }

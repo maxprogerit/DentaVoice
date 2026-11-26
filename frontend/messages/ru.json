@@ -200,7 +200,15 @@
       "fri": "Пятница",
       "sat": "Суббота",
       "sun": "Воскресенье"
-    }
+    },
+    "openDentalKey": "Ключ клиента Open Dental",
+    "openDentalOp": "Кресло (Op)",
+    "connectOpenDental": "Подключить Open Dental",
+    "openDentalConnected": "Open Dental подключён.",
+    "provNum": "ProvNum в Open Dental",
+    "calendarId": "ID Google Календаря",
+    "practitionerSaved": "Врач сохранён.",
+    "save": "Сохранить"
   },
   "Users": {
     "title": "Пользователи",

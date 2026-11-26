@@ -200,7 +200,15 @@
       "fri": "Friday",
       "sat": "Saturday",
       "sun": "Sunday"
-    }
+    },
+    "openDentalKey": "Open Dental customer key",
+    "openDentalOp": "Operatory (Op)",
+    "connectOpenDental": "Connect Open Dental",
+    "openDentalConnected": "Open Dental connected.",
+    "provNum": "Open Dental ProvNum",
+    "calendarId": "Google calendar ID",
+    "practitionerSaved": "Practitioner saved.",
+    "save": "Save"
   },
   "Users": {
     "title": "Users",

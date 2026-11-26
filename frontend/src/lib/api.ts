@@ -137,7 +137,13 @@ export type ClinicSettings = {
   agent_overrides: string[];
   scheduling_provider: "in_memory" | "google" | "open_dental";
   languages: string[];
-  practitioners: { id: string; name: string; active: boolean }[];
+  practitioners: {
+    id: string;
+    name: string;
+    active: boolean;
+    external_provider_id: string | null;
+    external_calendar_id: string | null;
+  }[];
   integrations: Record<string, { connected: boolean; config: Record<string, unknown> }>;
 };
 
