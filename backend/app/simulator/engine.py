@@ -43,6 +43,7 @@ class TurnResult:
     transferred: bool = False
     forced_by_rule: str | None = None
     latency_ms: int = 0
+    error: str | None = None  # set when the model was unavailable (e.g. no API key)
 
 
 @dataclass
@@ -272,7 +273,8 @@ class Simulator:
             clinic = await s.get(Clinic, clinic_id)
             call = await s.get(Call, call_id)
             sim = await s.get(SimulatorSession, call_id)
-            assert clinic and call and sim
+            if clinic is None or call is None or sim is None:
+                raise KeyError("simulator session not found")
             if call.status == "ended":
                 return
             cipher = cipher_for(clinic.id, clinic.wrapped_dek)

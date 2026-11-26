@@ -25,7 +25,7 @@ from app.seed import provision_clinic
 
 # Monday 2027-01-04 15:00 UTC = 10:00 in New York (Bright Smile is open 08:00-17:00).
 MONDAY_10AM_NY = datetime(2027, 1, 4, 15, 0, tzinfo=UTC)
-TEST_PASSWORD = "correct horse battery staple"  # noqa: S105 - test fixture
+TEST_PASSWORD = "correct horse battery staple"
 
 
 @pytest.fixture
