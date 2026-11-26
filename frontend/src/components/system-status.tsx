@@ -5,13 +5,16 @@ import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getReadiness } from "@/lib/api";
 
 export function SystemStatus() {
   const t = useTranslations("Home");
   const { data, isPending, isError } = useQuery({
     queryKey: ["readyz"],
-    queryFn: getReadiness,
+    queryFn: async () => {
+      const res = await fetch("/readyz");
+      if (!res.ok) throw new Error(`readyz ${res.status}`);
+      return (await res.json()) as { status: string; database: string | null };
+    },
     refetchInterval: 15_000,
   });
 

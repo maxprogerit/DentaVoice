@@ -102,7 +102,7 @@ async def seed_demo_calls(
                         cost_breakdown={"synthetic": True},
                         latency_p50_ms=p50,
                         latency_p95_ms=p50 + rng.randint(200, 700),
-                        latency_breakdown={"kind": "synthetic"},
+                        latency_breakdown={"kind": "voice_turn", "synthetic": True},
                         ended_reason="customer-ended-call",
                     )
                     s.add(call)

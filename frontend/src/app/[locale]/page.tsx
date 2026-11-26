@@ -1,16 +1,22 @@
-import { useTranslations } from "next-intl";
+"use client";
 
-import { SystemStatus } from "@/components/system-status";
+import { useTranslations } from "next-intl";
+import { useEffect } from "react";
+
+import { useRouter } from "@/i18n/navigation";
+import { useMe } from "@/lib/queries";
 
 export default function HomePage() {
-  const t = useTranslations("Home");
+  const t = useTranslations("Common");
+  const router = useRouter();
+  const { data, isError } = useMe();
+  useEffect(() => {
+    if (data) router.replace("/overview");
+    else if (isError) router.replace("/login");
+  }, [data, isError, router]);
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-8">
-      <div className="text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("subtitle")}</p>
-      </div>
-      <SystemStatus />
-    </main>
+    <div className="text-muted-foreground flex flex-1 items-center justify-center text-sm">
+      {t("loading")}
+    </div>
   );
 }

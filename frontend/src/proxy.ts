@@ -6,5 +6,6 @@ import { routing } from "./i18n/routing";
 export default createMiddleware(routing);
 
 export const config = {
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  // Skip the backend proxy paths (/api, /readyz), Next internals and files with an extension.
+  matcher: "/((?!api|readyz|_next|_vercel|.*\\..*).*)",
 };
