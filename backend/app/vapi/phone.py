@@ -31,7 +31,9 @@ async def main(slug: str, number: str) -> None:
     s = get_settings()
     sid, token = os.environ.get("TWILIO_ACCOUNT_SID"), os.environ.get("TWILIO_AUTH_TOKEN")
     if not (s.vapi_api_key and sid and token and s.public_api_url.startswith("https://")):
-        sys.exit("Set VAPI_API_KEY, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and an https PUBLIC_API_URL")
+        sys.exit(
+            "Set VAPI_API_KEY, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and an https PUBLIC_API_URL"
+        )
     e164 = normalize_phone(number)
     server: dict[str, object] = {"url": f"{s.public_api_url.rstrip('/')}/vapi/webhook"}
     if s.vapi_server_credential_id:
@@ -45,8 +47,9 @@ async def main(slug: str, number: str) -> None:
         "smsEnabled": False,
         "server": server,
     }
-    async with httpx.AsyncClient(base_url=s.vapi_api_base, timeout=30,
-                                 headers={"Authorization": f"Bearer {s.vapi_api_key}"}) as http:
+    async with httpx.AsyncClient(
+        base_url=s.vapi_api_base, timeout=30, headers={"Authorization": f"Bearer {s.vapi_api_key}"}
+    ) as http:
         resp = await http.post("/phone-number", json=payload)
     if resp.status_code >= 300:
         sys.exit(f"Vapi returned HTTP {resp.status_code}: {resp.text[:300]}")
