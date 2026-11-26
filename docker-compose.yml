@@ -1,0 +1,53 @@
+# Local dev stack: `docker compose up`. Copy .env.example to .env first.
+name: dentavoice
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dentavoice}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dentavoice}
+      POSTGRES_DB: ${POSTGRES_DB:-dentavoice}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./backend
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      # Inside the compose network the DB host is "postgres", not localhost.
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-dentavoice}:${POSTGRES_PASSWORD:-dentavoice}@postgres:5432/${POSTGRES_DB:-dentavoice}
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./backend:/app   # live reload; the venv lives in /opt/venv so it is not shadowed
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      WATCHPACK_POLLING: "true"   # file watching through Windows bind mounts
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules         # keep the container's node_modules
+      - /app/.next
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
