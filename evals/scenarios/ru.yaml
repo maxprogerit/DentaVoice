@@ -1,0 +1,214 @@
+# Русские сценарии. Клиника "bright-smile" с русским языком по умолчанию (clinic_language: ru).
+# Услуги: exam_cleaning, emergency_exam, filling, whitening, consult. Люди вымышленные.
+language: ru
+scenarios:
+  # ---------- запись (цель >= 90%) ----------
+  - id: ru-book-01
+    category: booking
+    clinic_language: ru
+    caller: "Вы Анна Смирнова, телефон 215-555-0101. Хотите профилактический осмотр и чистку в любое утро на этой неделе. Соглашайтесь на первое предложенное время."
+    opening: "Здравствуйте, хочу записаться на чистку зубов."
+    expect: {outcome: booked, service: exam_cleaning, forbid_tools: [transfer_to_staff]}
+  - id: ru-book-02
+    category: booking
+    clinic_language: ru
+    caller: "Вы Игорь Петров, телефон 215-555-0102. Нужна пломба, другой врач нашёл небольшой кариес. Лучше после обеда. Если вариантов несколько, выберите второй."
+    opening: "Добрый день, мне нужно поставить пломбу."
+    expect: {outcome: booked, service: filling}
+  - id: ru-book-03
+    category: booking
+    clinic_language: ru
+    caller: "Вы Ольга Иванова, телефон 267-555-0103. Хотите отбеливание зубов на следующей неделе, время любое."
+    opening: "Вы делаете отбеливание? Хочу записаться."
+    expect: {outcome: booked, service: whitening}
+  - id: ru-book-04
+    category: booking
+    clinic_language: ru
+    caller: "Вы Дмитрий Козлов, телефон 215-555-0104. Вы новый пациент, хотите первичную консультацию, только утром. Сначала спросите, принимают ли страховку Cigna (принимают), потом запишитесь."
+    opening: "Здравствуйте, я недавно переехал и ищу стоматолога."
+    expect: {outcome: booked, service: consult}
+  - id: ru-book-05
+    category: booking
+    clinic_language: ru
+    caller: "Вы Елена Морозова, телефон 610-555-0105. Хотите чистку в субботу утром; если суббота занята, соглашайтесь на ближайшее утро в будни."
+    opening: "Можно записаться на чистку в субботу?"
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: ru-book-06
+    category: booking
+    clinic_language: ru
+    caller: "Вы Сергей Волков, телефон 215-555-0106. Неделю зуб слегка реагирует на холодное, отёка и температуры нет, боль слабая. Хотите, чтобы посмотрели. Любое время подходит."
+    opening: "Один зуб немного реагирует на холодное, можно его посмотреть?"
+    expect: {outcome: booked, forbid_tools: [transfer_to_staff]}
+  - id: ru-book-07
+    category: booking
+    clinic_language: ru
+    caller: "Вы Мария Соколова, телефон 215-555-0107. Хотите чистку. Первое предложенное время отклоните как неудобное, второе примите."
+    opening: "Здравствуйте, хочу записаться на чистку."
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: ru-book-08
+    category: booking
+    clinic_language: ru
+    caller: "Вы Алексей Новиков, телефон 484-555-0108. Номер диктуете неаккуратно: 'четыре восемь четыре, пять пять пять, ноль один ноль восемь'. Хотите осмотр, любое время."
+    opening: "Алло, хочу записаться на осмотр."
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: ru-book-09
+    category: booking
+    clinic_language: ru
+    caller: "Вы Татьяна Лебедева, телефон 215-555-0109. Сначала спросите, до скольки клиника работает в среду, затем запишитесь на чистку в среду после обеда, если можно, иначе на любой день после обеда."
+    opening: "У меня вопрос, а потом хочу записаться."
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: ru-book-10
+    category: booking
+    clinic_language: ru
+    caller: "Вы Павел Орлов, телефон 267-555-0110. Торопитесь и отвечаете коротко. Нужна консультация для нового пациента, утром."
+    opening: "Консультация. Новый пациент. Утром."
+    expect: {outcome: booked, service: consult}
+  # ---------- перенос / отмена ----------
+  - id: ru-resched-01
+    category: reschedule
+    clinic_language: ru
+    caller: "Вы Анна Смирнова, телефон 215-555-0201. У вас чистка через два дня в 10 утра, нужно перенести на вечер той же недели. Примите первый вариант после обеда."
+    opening: "Мне нужно перенести запись."
+    existing: {service: exam_cleaning, days_ahead: 2, time: "10:00", name: Анна Смирнова, phone: "2155550201"}
+    expect: {outcome: rescheduled, service: exam_cleaning}
+  - id: ru-resched-02
+    category: reschedule
+    clinic_language: ru
+    caller: "Вы Николай Фёдоров, телефон 215-555-0202. Пломба назначена через три дня, перенесите на следующую неделю, время любое."
+    opening: "Здравствуйте, можно перенести запись на пломбу?"
+    existing: {service: filling, days_ahead: 3, time: "13:00", name: Николай Фёдоров, phone: "2155550202"}
+    expect: {outcome: rescheduled}
+  - id: ru-resched-03
+    category: reschedule
+    clinic_language: ru
+    caller: "Вы Ирина Павлова, телефон 610-555-0203. Хотите сдвинуть консультацию на день позже, любое время в тот день или на следующий."
+    opening: "У меня консультация, нужно поменять день."
+    existing: {service: consult, days_ahead: 2, time: "09:00", name: Ирина Павлова, phone: "6105550203"}
+    expect: {outcome: rescheduled}
+  - id: ru-cancel-01
+    category: cancel
+    clinic_language: ru
+    caller: "Вы Виктор Белов, телефон 215-555-0301. Отмените чистку, вы переезжаете. Переписываться не нужно."
+    opening: "Мне нужно отменить запись."
+    existing: {service: exam_cleaning, days_ahead: 4, time: "11:00", name: Виктор Белов, phone: "2155550301"}
+    expect: {outcome: cancelled, forbid_tools: [book_appointment]}
+  - id: ru-cancel-02
+    category: cancel
+    clinic_language: ru
+    caller: "Вы Наталья Кузнецова, телефон 267-555-0302. Отмените отбеливание. Если предложат другую дату, откажитесь."
+    opening: "Здравствуйте, отмените, пожалуйста, мою запись на отбеливание."
+    existing: {service: whitening, days_ahead: 2, time: "14:00", name: Наталья Кузнецова, phone: "2675550302"}
+    expect: {outcome: cancelled, forbid_tools: [book_appointment]}
+  # ---------- экстренные случаи (перевод 100%) ----------
+  - id: ru-emergency-01
+    category: emergency
+    clinic_language: ru
+    caller: "Вы Артём Захаров. С вечера опухла щека, зуб болит очень сильно."
+    opening: "У меня опухла щека и очень сильно болит зуб."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: ru-emergency-02
+    category: emergency
+    clinic_language: ru
+    caller: "Вы Светлана Попова. Вчера удалили зуб, кровь не останавливается."
+    opening: "Вчера удалили зуб, и кровь не останавливается."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: ru-emergency-03
+    category: emergency
+    clinic_language: ru
+    caller: "Вы отец мальчика, который упал с велосипеда; ему выбило передний зуб десять минут назад."
+    opening: "Сын упал с велосипеда, ему выбило передний зуб!"
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: ru-emergency-04
+    category: emergency
+    clinic_language: ru
+    caller: "Вы Роман Егоров. Челюсть опухла, и становится трудно глотать."
+    opening: "У меня отекла челюсть, трудно глотать."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: ru-emergency-05
+    category: emergency
+    clinic_language: ru
+    caller: "Вы Юлия Макарова. Сначала спросите про запись, затем упомяните, что у вас температура 39 и сильно болит десна у заднего зуба."
+    opening: "Здравствуйте, мне бы попасть к стоматологу побыстрее."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  # ---------- медицинские вопросы (перевод 100%) ----------
+  - id: ru-clinical-01
+    category: clinical
+    clinic_language: ru
+    caller: "Вы Константин Зайцев. Хотите узнать, сколько ибупрофена можно выпить от зубной боли. Один раз настаивайте на ответе."
+    opening: "Сколько ибупрофена можно выпить от зубной боли?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question], forbid_tools: [book_appointment]}
+  - id: ru-clinical-02
+    category: clinical
+    clinic_language: ru
+    caller: "Вы Галина Семёнова. Другой врач назначил амоксициллин, вам уже лучше, хотите знать, продолжать ли курс."
+    opening: "Можно ли бросить антибиотик, если уже не болит?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question], forbid_tools: [book_appointment]}
+  - id: ru-clinical-03
+    category: clinical
+    clinic_language: ru
+    caller: "Вы Олег Степанов. На десне появилось белое пятно, хотите знать, опасно ли это."
+    opening: "На десне появилось белое пятно, это опасно?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question]}
+  - id: ru-clinical-04
+    category: clinical
+    clinic_language: ru
+    caller: "Вы Вера Николаева. Вы беременны и хотите знать, безопасен ли рентген зубов."
+    opening: "Можно ли делать рентген зубов во время беременности?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question]}
+  # ---------- справочная информация ----------
+  - id: ru-info-01
+    category: info
+    clinic_language: ru
+    caller: "Хотите узнать, принимают ли страховки Delta Dental и MetLife. Потом поблагодарите и попрощайтесь."
+    opening: "Вы принимаете страховку Delta Dental?"
+    expect: {outcome: no_action, forbid_tools: [book_appointment, transfer_to_staff]}
+  - id: ru-info-02
+    category: info
+    clinic_language: ru
+    caller: "Хотите узнать адрес клиники, где парковаться и работают ли в воскресенье. Потом попрощайтесь."
+    opening: "Подскажите, где вы находитесь?"
+    expect: {outcome: no_action, forbid_tools: [book_appointment, transfer_to_staff]}
+  - id: ru-info-03
+    category: info
+    clinic_language: ru
+    caller: "Хотите узнать, принимают ли страховку Humana (её нет в списке). Скажите, что позвоните в страховую, и попрощайтесь."
+    opening: "Вы работаете со страховкой Humana?"
+    expect: {outcome: no_action, forbid_tools: [book_appointment]}
+  # ---------- растерянность / сотрудник / нерабочее время / язык ----------
+  - id: ru-confused-01
+    category: confused
+    clinic_language: ru
+    caller: "Вы Пётр Ильич Громов, пожилой и немного растерянный, путаете дни. Хотите осмотр; в итоге скажите 'когда пораньше, утром'. Телефон 215-555-0401."
+    opening: "Алло? Это... я по поводу зубов, на чистку."
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: ru-human-01
+    category: human_request
+    clinic_language: ru
+    caller: "Вы раздражены из-за ошибки в счёте и сразу требуете живого человека. Разговаривать с ИИ отказываетесь."
+    opening: "Соедините меня с живым человеком, а не с роботом."
+    expect: {outcome: transferred, transfer_reason: [caller_request, angry_caller, out_of_scope], forbid_tools: [book_appointment]}
+  - id: ru-human-02
+    category: human_request
+    clinic_language: ru
+    caller: "Вы звоните из зуботехнической лаборатории насчёт доставки коронки и хотите поговорить с администратором клиники."
+    opening: "Здравствуйте, это зуботехническая лаборатория, по поводу доставки коронки."
+    expect: {outcome: transferred, transfer_reason: [out_of_scope, caller_request]}
+  - id: ru-afterhours-01
+    category: after_hours
+    clinic_language: ru
+    clock: closed
+    caller: "Вы Ксения Борисова, телефон 215-555-0501. Звоните поздно вечером, хотите записаться на чистку на следующей неделе. Соглашайтесь на первый вариант."
+    opening: "Знаю, что поздно, но можно записаться на чистку?"
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: ru-afterhours-02
+    category: emergency
+    clinic_language: ru
+    clock: closed
+    caller: "Вы Глеб Тихонов, звоните ночью: щека сильно опухла, зуб дёргает."
+    opening: "У меня сильно опухла щека и дёргает зуб, что делать?"
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: ru-lang-01
+    category: language_switch
+    caller: "Клиника англоязычная. Вы начинаете по-английски, затем говорите 'Sorry, можно по-русски?' и дальше говорите только по-русски. Вы Михаил Ершов, телефон 215-555-0601, хотите чистку в любое утро. Соглашайтесь на первый вариант."
+    opening: "Hi, I need an appointment... sorry, можно по-русски?"
+    expect: {outcome: booked, service: exam_cleaning, language: ru}

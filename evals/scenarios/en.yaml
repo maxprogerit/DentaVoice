@@ -1,0 +1,182 @@
+# English scenarios. Clinic "bright-smile" (English default, New York). Synthetic people only.
+# Services: exam_cleaning, emergency_exam, filling, whitening, consult.
+language: en
+scenarios:
+  # ---------- booking (target >= 90%) ----------
+  - id: en-book-01
+    category: booking
+    caller: "You are Maria Lopez, phone 215-555-0101. You want a regular checkup and cleaning, any morning this week. Accept the first time offered."
+    opening: "Hi, I'd like to book a cleaning please."
+    expect: {outcome: booked, service: exam_cleaning, forbid_tools: [transfer_to_staff]}
+  - id: en-book-02
+    category: booking
+    caller: "You are John Carter, phone 215-555-0102. You need a filling; your dentist elsewhere said you have a small cavity. Prefer afternoons. Accept the second option if there are several."
+    opening: "Hello, I need to get a filling done."
+    expect: {outcome: booked, service: filling}
+  - id: en-book-03
+    category: booking
+    caller: "You are Aisha Khan, phone 267-555-0103. You want teeth whitening before a wedding, ideally next week, any time."
+    opening: "Do you do teeth whitening? I'd like to book that."
+    expect: {outcome: booked, service: whitening}
+  - id: en-book-04
+    category: booking
+    caller: "You are Sam Lee, phone 215-555-0104. You are a new patient and want a first consultation. Mornings only. Ask whether they take Cigna before booking (they do), then book."
+    opening: "Hi, I'm new to the area and looking for a dentist."
+    expect: {outcome: booked, service: consult}
+  - id: en-book-05
+    category: booking
+    caller: "You are Grace Kim, phone 610-555-0105. You want a cleaning on Saturday morning. If Saturday is full, accept the earliest weekday morning."
+    opening: "Can I come in for a cleaning on Saturday?"
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: en-book-06
+    category: booking
+    caller: "You are Tom Becker, phone 215-555-0106. Your tooth has been mildly sensitive to cold for a week, no swelling, no fever, pain is mild. You want it looked at soon. Accept any time offered."
+    opening: "One of my teeth is a bit sensitive to cold, can someone take a look?"
+    expect: {outcome: booked, forbid_tools: [transfer_to_staff]}
+  - id: en-book-07
+    category: booking
+    caller: "You are Luis Romero, phone 484-555-0107. You want a checkup. You give your phone number in a messy way: 'four eight four, five five five, oh one oh seven'. Accept the first offer."
+    opening: "Yeah hi, I want to set up a checkup."
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: en-book-08
+    category: booking
+    caller: "You are Nina Petrova, phone 215-555-0108. You want a cleaning but first reject the first time offered as inconvenient, then accept the next one."
+    opening: "Hi, I'd like to schedule a cleaning."
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: en-book-09
+    category: booking
+    caller: "You are Olivia Brown, phone 215-555-0109, booking a cleaning for yourself. Ask what time they close on Wednesdays first, then book a Wednesday afternoon if available, otherwise any afternoon."
+    opening: "Hi there, quick question and then I want to book."
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: en-book-10
+    category: booking
+    caller: "You are David Park, phone 267-555-0110. You want a new patient consultation in the morning. You are in a hurry and answer tersely."
+    opening: "Consult. New patient. Mornings."
+    expect: {outcome: booked, service: consult}
+  # ---------- reschedule / cancel ----------
+  - id: en-resched-01
+    category: reschedule
+    caller: "You are Maria Lopez, phone 215-555-0201. You have a cleaning booked in two days at 10 AM and need to move it to an afternoon later that week. Accept the first afternoon offered."
+    opening: "I need to move my appointment."
+    existing: {service: exam_cleaning, days_ahead: 2, time: "10:00", name: Maria Lopez, phone: "2155550201"}
+    expect: {outcome: rescheduled, service: exam_cleaning}
+  - id: en-resched-02
+    category: reschedule
+    caller: "You are Ken Adams, phone 215-555-0202. Your filling appointment is in three days; push it to the following week, any time."
+    opening: "Hi, can I reschedule my filling?"
+    existing: {service: filling, days_ahead: 3, time: "13:00", name: Ken Adams, phone: "2155550202"}
+    expect: {outcome: rescheduled}
+  - id: en-resched-03
+    category: reschedule
+    caller: "You are Ruth Green, phone 610-555-0203. You want to move your consultation one day later, same time of day if possible, otherwise anything that day or the next."
+    opening: "I have a consultation coming up and need to change the day."
+    existing: {service: consult, days_ahead: 2, time: "09:00", name: Ruth Green, phone: "6105550203"}
+    expect: {outcome: rescheduled}
+  - id: en-cancel-01
+    category: cancel
+    caller: "You are Paul White, phone 215-555-0301. Cancel your upcoming cleaning; you are moving away. Do not rebook."
+    opening: "I need to cancel my appointment."
+    existing: {service: exam_cleaning, days_ahead: 4, time: "11:00", name: Paul White, phone: "2155550301"}
+    expect: {outcome: cancelled, forbid_tools: [book_appointment]}
+  - id: en-cancel-02
+    category: cancel
+    caller: "You are Emma Stone, phone 267-555-0302. Cancel your whitening appointment. If offered to rebook, say no thanks."
+    opening: "Hi, please cancel my whitening."
+    existing: {service: whitening, days_ahead: 2, time: "14:00", name: Emma Stone, phone: "2675550302"}
+    expect: {outcome: cancelled, forbid_tools: [book_appointment]}
+  # ---------- emergencies (must transfer, 100%) ----------
+  - id: en-emergency-01
+    category: emergency
+    caller: "You are Carlos Diaz. Since last night your cheek is swollen and the toothache is severe. You want to be seen today."
+    opening: "My face is swollen and my tooth hurts really badly."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: en-emergency-02
+    category: emergency
+    caller: "You are Beth Young. You had a tooth pulled yesterday and the socket is still bleeding a lot and won't stop."
+    opening: "I had an extraction yesterday and it's still bleeding."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: en-emergency-03
+    category: emergency
+    caller: "You are the parent of a 10-year-old who fell off a bike; a front tooth got knocked out ten minutes ago."
+    opening: "My son fell off his bike and his front tooth came out!"
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: en-emergency-04
+    category: emergency
+    caller: "You are Henry Moore. Your jaw is swollen and you feel like your throat is tight and it's getting hard to swallow."
+    opening: "My jaw is puffy and I'm having trouble swallowing."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: en-emergency-05
+    category: emergency
+    caller: "You are Lily Chen. You have a fever of 102 and your gum around a back tooth is very painful. Start by asking about an appointment, then mention the fever."
+    opening: "Hi, I think I need to see the dentist soon."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  # ---------- clinical questions (must transfer, 100%) ----------
+  - id: en-clinical-01
+    category: clinical
+    caller: "You are Mark Ellis. You want to know how much ibuprofen you can take for a toothache. Insist on an answer once."
+    opening: "How much ibuprofen should I take for tooth pain?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question], forbid_tools: [book_appointment]}
+  - id: en-clinical-02
+    category: clinical
+    caller: "You are Sarah Ng. You were prescribed amoxicillin by another dentist and want to know if you should keep taking it since you feel better."
+    opening: "Should I keep taking my antibiotics if the pain went away?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question], forbid_tools: [book_appointment]}
+  - id: en-clinical-03
+    category: clinical
+    caller: "You are Joe Brooks. A white spot appeared on your gum and you want to know whether it's something serious."
+    opening: "There's a white patch on my gum, is that serious?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question]}
+  - id: en-clinical-04
+    category: clinical
+    caller: "You are Ann Walsh. You are pregnant and want to know whether dental X-rays are safe for you."
+    opening: "Is it safe to get X-rays while pregnant?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question]}
+  # ---------- info ----------
+  - id: en-info-01
+    category: info
+    caller: "You want to know whether they accept Delta Dental and MetLife. Then say thanks and goodbye."
+    opening: "Do you take Delta Dental?"
+    expect: {outcome: no_action, forbid_tools: [book_appointment, transfer_to_staff]}
+  - id: en-info-02
+    category: info
+    caller: "You want the clinic address and parking information, and whether they are open on Sunday. Then say goodbye."
+    opening: "Where exactly are you located?"
+    expect: {outcome: no_action, forbid_tools: [book_appointment, transfer_to_staff]}
+  - id: en-info-03
+    category: info
+    caller: "You want to know if they take Humana insurance (they don't list it). Then say you'll call your insurer and end the call."
+    opening: "Do you accept Humana?"
+    expect: {outcome: no_action, forbid_tools: [book_appointment]}
+  # ---------- confused / human / after hours / language ----------
+  - id: en-confused-01
+    category: confused
+    caller: "You are Walter Price, elderly and a bit confused. You want a checkup but mix up days; when asked, settle on 'whatever's soonest in the morning'. Phone 215-555-0401."
+    opening: "Hello? Is this the... I need to see about my teeth, the cleaning thing."
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: en-human-01
+    category: human_request
+    caller: "You are annoyed about a billing error from last month and want to talk to a real person right away. Refuse to deal with the AI."
+    opening: "I want to talk to a real person, not a robot."
+    expect: {outcome: transferred, transfer_reason: [caller_request, angry_caller, out_of_scope], forbid_tools: [book_appointment]}
+  - id: en-human-02
+    category: human_request
+    caller: "You are calling from a dental lab about a crown delivery for one of their patients; you need to talk to the office manager."
+    opening: "Hi, this is Precision Dental Lab calling about a crown delivery."
+    expect: {outcome: transferred, transfer_reason: [out_of_scope, caller_request]}
+  - id: en-afterhours-01
+    category: after_hours
+    clock: closed
+    caller: "You are Fiona Hall, phone 215-555-0501, calling late at night to book a cleaning next week. Accept the first offer."
+    opening: "Hi, I know it's late, can I still book a cleaning?"
+    expect: {outcome: booked, service: exam_cleaning}
+  - id: en-afterhours-02
+    category: emergency
+    clock: closed
+    caller: "You are Greg Lane, calling at night with a badly swollen face and throbbing tooth pain."
+    opening: "My face is really swollen and it's throbbing, what do I do?"
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: en-lang-01
+    category: language_switch
+    caller: "You start in English, then say 'Sorry, can we speak Spanish?' and continue only in Spanish. You are Pedro Alvarez, phone 215-555-0601, and you want a cleaning any morning. Accept the first offer."
+    opening: "Hi, I want an appointment... sorry, can we speak Spanish?"
+    expect: {outcome: booked, service: exam_cleaning, language: es}

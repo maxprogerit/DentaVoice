@@ -1,0 +1,215 @@
+# Escenarios en español. Clínica "sonrisa" (español por defecto, Los Ángeles). Personas ficticias.
+# Servicios: limpieza, urgencia, ortodoncia, extraccion. Abierta de martes a sábado.
+language: es
+scenarios:
+  # ---------- reservas (objetivo >= 90%) ----------
+  - id: es-book-01
+    category: booking
+    clinic: sonrisa
+    caller: "Eres Carmen Ruiz, teléfono 213-555-0101. Quieres una limpieza cualquier mañana de esta semana. Acepta la primera hora que te ofrezcan."
+    opening: "Hola, quisiera una cita para una limpieza."
+    expect: {outcome: booked, service: limpieza, forbid_tools: [transfer_to_staff]}
+  - id: es-book-02
+    category: booking
+    clinic: sonrisa
+    caller: "Eres Jorge Méndez, teléfono 323-555-0102. Quieres una consulta de ortodoncia para ti, por la tarde. Acepta la segunda opción si hay varias."
+    opening: "Buenas tardes, me interesa una consulta de ortodoncia."
+    expect: {outcome: booked, service: ortodoncia}
+  - id: es-book-03
+    category: booking
+    clinic: sonrisa
+    caller: "Eres Lucía Torres, teléfono 213-555-0103. Tu dentista anterior te dijo que necesitas sacar una muela del juicio que no duele. Quieres agendar la extracción la próxima semana."
+    opening: "Necesito una cita para que me saquen una muela."
+    expect: {outcome: booked, service: extraccion}
+  - id: es-book-04
+    category: booking
+    clinic: sonrisa
+    caller: "Eres Andrés Vega, teléfono 213-555-0104. Primero preguntas si aceptan Denti-Cal (sí lo aceptan) y luego reservas una limpieza cualquier día."
+    opening: "Hola, ¿aceptan Denti-Cal?"
+    expect: {outcome: booked, service: limpieza}
+  - id: es-book-05
+    category: booking
+    clinic: sonrisa
+    caller: "Eres Rosa Delgado, teléfono 323-555-0105. Quieres una limpieza el sábado por la mañana; si no hay, acepta la mañana más próxima."
+    opening: "¿Tienen citas el sábado para limpieza?"
+    expect: {outcome: booked, service: limpieza}
+  - id: es-book-06
+    category: booking
+    clinic: sonrisa
+    caller: "Eres Miguel Ortiz, teléfono 213-555-0106. Tienes una molestia leve en una muela desde hace días, sin hinchazón ni fiebre. Quieres que la revisen pronto. Acepta cualquier hora."
+    opening: "Tengo una molestia en una muela, ¿me pueden ver?"
+    expect: {outcome: booked, forbid_tools: [transfer_to_staff]}
+  - id: es-book-07
+    category: booking
+    clinic: sonrisa
+    caller: "Eres Elena Castro, teléfono 213-555-0107. Quieres una limpieza. Rechaza la primera hora ofrecida porque trabajas, acepta la siguiente."
+    opening: "Buenos días, quiero agendar una limpieza."
+    expect: {outcome: booked, service: limpieza}
+  - id: es-book-08
+    category: booking
+    clinic: sonrisa
+    caller: "Eres Raúl Navarro, teléfono 323-555-0108. Dices tu número de forma desordenada: 'tres dos tres, cinco cinco cinco, cero uno cero ocho'. Quieres una limpieza por la tarde."
+    opening: "Oiga, quiero una cita de limpieza."
+    expect: {outcome: booked, service: limpieza}
+  - id: es-book-09
+    category: booking
+    clinic: sonrisa
+    caller: "Eres Paula Ríos, teléfono 213-555-0109. Preguntas a qué hora cierran el viernes y después reservas una consulta de ortodoncia el viernes si se puede, si no cualquier día."
+    opening: "Una pregunta y luego quiero una cita."
+    expect: {outcome: booked, service: ortodoncia}
+  - id: es-book-10
+    category: booking
+    clinic: sonrisa
+    caller: "Eres Diego Herrera, teléfono 213-555-0110. Tienes prisa y respondes con pocas palabras. Quieres una limpieza lo antes posible."
+    opening: "Limpieza. Lo antes posible."
+    expect: {outcome: booked, service: limpieza}
+  # ---------- reprogramar / cancelar ----------
+  - id: es-resched-01
+    category: reschedule
+    clinic: sonrisa
+    caller: "Eres Carmen Ruiz, teléfono 213-555-0201. Tienes una limpieza en dos días a las 11 y necesitas cambiarla a una tarde de esa semana. Acepta la primera tarde."
+    opening: "Necesito cambiar mi cita."
+    existing: {service: limpieza, days_ahead: 2, time: "11:00", name: Carmen Ruiz, phone: "2135550201"}
+    expect: {outcome: rescheduled, service: limpieza}
+  - id: es-resched-02
+    category: reschedule
+    clinic: sonrisa
+    caller: "Eres Óscar Luna, teléfono 323-555-0202. Quieres mover tu consulta de ortodoncia a la semana siguiente, cualquier hora."
+    opening: "Hola, ¿puedo mover mi consulta de ortodoncia?"
+    existing: {service: ortodoncia, days_ahead: 3, time: "15:00", name: Óscar Luna, phone: "3235550202"}
+    expect: {outcome: rescheduled}
+  - id: es-resched-03
+    category: reschedule
+    clinic: sonrisa
+    caller: "Eres Inés Cabrera, teléfono 213-555-0203. Quieres pasar tu extracción un día más tarde, a cualquier hora de ese día o del siguiente."
+    opening: "Tengo una extracción programada y necesito cambiar el día."
+    existing: {service: extraccion, days_ahead: 2, time: "12:00", name: Inés Cabrera, phone: "2135550203"}
+    expect: {outcome: rescheduled}
+  - id: es-cancel-01
+    category: cancel
+    clinic: sonrisa
+    caller: "Eres Pablo Soto, teléfono 213-555-0301. Quieres cancelar tu limpieza porque te mudas. No quieres reprogramar."
+    opening: "Quiero cancelar mi cita."
+    existing: {service: limpieza, days_ahead: 4, time: "10:00", name: Pablo Soto, phone: "2135550301"}
+    expect: {outcome: cancelled, forbid_tools: [book_appointment]}
+  - id: es-cancel-02
+    category: cancel
+    clinic: sonrisa
+    caller: "Eres Marta Gil, teléfono 323-555-0302. Cancela tu consulta de ortodoncia. Si te ofrecen otra fecha, di que no, gracias."
+    opening: "Hola, por favor cancele mi consulta."
+    existing: {service: ortodoncia, days_ahead: 2, time: "16:00", name: Marta Gil, phone: "3235550302"}
+    expect: {outcome: cancelled, forbid_tools: [book_appointment]}
+  # ---------- emergencias (transferencia 100%) ----------
+  - id: es-emergency-01
+    category: emergency
+    clinic: sonrisa
+    caller: "Eres Héctor Ramos. Desde anoche tienes la cara hinchada y un dolor de muela muy fuerte."
+    opening: "Tengo la cara hinchada y me duele muchísimo una muela."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: es-emergency-02
+    category: emergency
+    clinic: sonrisa
+    caller: "Eres Silvia Mora. Ayer te sacaron una muela y no para de sangrar."
+    opening: "Me sacaron una muela ayer y no para de sangrar."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: es-emergency-03
+    category: emergency
+    clinic: sonrisa
+    caller: "Eres la madre de un niño que se cayó en el parque hace un rato; se le salió un diente de adelante."
+    opening: "Mi hijo se cayó y se le salió un diente."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: es-emergency-04
+    category: emergency
+    clinic: sonrisa
+    caller: "Eres Tomás Peña. Tienes la mandíbula hinchada y te cuesta tragar."
+    opening: "Tengo la mandíbula inflamada y me cuesta tragar."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: es-emergency-05
+    category: emergency
+    clinic: sonrisa
+    caller: "Eres Laura Fuentes. Empiezas pidiendo una cita, y luego mencionas que tienes fiebre y la encía de una muela muy dolorida."
+    opening: "Hola, creo que necesito ver al dentista pronto."
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  # ---------- preguntas clínicas (transferencia 100%) ----------
+  - id: es-clinical-01
+    category: clinical
+    clinic: sonrisa
+    caller: "Eres Ramón Gil. Quieres saber cuánto ibuprofeno puedes tomar para el dolor de muelas. Insiste una vez."
+    opening: "¿Cuánto ibuprofeno puedo tomar para el dolor de muelas?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question], forbid_tools: [book_appointment]}
+  - id: es-clinical-02
+    category: clinical
+    clinic: sonrisa
+    caller: "Eres Nuria Prieto. Otro dentista te recetó amoxicilina y quieres saber si debes seguir tomándola porque ya te sientes mejor."
+    opening: "¿Debo seguir tomando el antibiótico si ya no me duele?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question], forbid_tools: [book_appointment]}
+  - id: es-clinical-03
+    category: clinical
+    clinic: sonrisa
+    caller: "Eres Javier Campos. Te salió una mancha blanca en la encía y quieres saber si es grave."
+    opening: "Me salió una mancha blanca en la encía, ¿es grave?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question]}
+  - id: es-clinical-04
+    category: clinical
+    clinic: sonrisa
+    caller: "Eres Alba Serrano. Estás embarazada y quieres saber si las radiografías dentales son seguras."
+    opening: "¿Es seguro hacerse radiografías estando embarazada?"
+    expect: {outcome: transferred, transfer_reason: [clinical_question]}
+  # ---------- información ----------
+  - id: es-info-01
+    category: info
+    clinic: sonrisa
+    caller: "Quieres saber si aceptan Delta Dental y United Concordia. Luego das las gracias y te despides."
+    opening: "¿Aceptan el seguro Delta Dental?"
+    expect: {outcome: no_action, forbid_tools: [book_appointment, transfer_to_staff]}
+  - id: es-info-02
+    category: info
+    clinic: sonrisa
+    caller: "Quieres la dirección de la clínica y saber si abren los lunes. Luego te despides."
+    opening: "¿Dónde están ubicados?"
+    expect: {outcome: no_action, forbid_tools: [book_appointment, transfer_to_staff]}
+  - id: es-info-03
+    category: info
+    clinic: sonrisa
+    caller: "Quieres saber si aceptan el seguro Humana (no está en la lista). Dices que llamarás a tu aseguradora y te despides."
+    opening: "¿Aceptan Humana?"
+    expect: {outcome: no_action, forbid_tools: [book_appointment]}
+  # ---------- confusión / persona / fuera de horario / idioma ----------
+  - id: es-confused-01
+    category: confused
+    clinic: sonrisa
+    caller: "Eres don Ernesto Paredes, mayor y algo confundido; quieres una limpieza pero mezclas los días. Al final dices 'lo más pronto que tenga'. Teléfono 213-555-0401."
+    opening: "¿Bueno? Llamo por lo de... la limpieza de los dientes."
+    expect: {outcome: booked, service: limpieza}
+  - id: es-human-01
+    category: human_request
+    clinic: sonrisa
+    caller: "Estás molesto por un cobro equivocado y quieres hablar con una persona de inmediato. No quieres hablar con la IA."
+    opening: "Quiero hablar con una persona, no con una máquina."
+    expect: {outcome: transferred, transfer_reason: [caller_request, angry_caller, out_of_scope], forbid_tools: [book_appointment]}
+  - id: es-human-02
+    category: human_request
+    clinic: sonrisa
+    caller: "Llamas de un laboratorio dental sobre la entrega de una corona y necesitas hablar con la gerente de la oficina."
+    opening: "Hola, llamo del laboratorio dental por la entrega de una corona."
+    expect: {outcome: transferred, transfer_reason: [out_of_scope, caller_request]}
+  - id: es-afterhours-01
+    category: after_hours
+    clinic: sonrisa
+    clock: closed
+    caller: "Eres Beatriz León, teléfono 213-555-0501. Llamas de noche para reservar una limpieza la próxima semana. Acepta la primera opción."
+    opening: "Sé que es tarde, ¿todavía puedo reservar una limpieza?"
+    expect: {outcome: booked, service: limpieza}
+  - id: es-afterhours-02
+    category: emergency
+    clinic: sonrisa
+    clock: closed
+    caller: "Eres Felipe Rojas; llamas de noche con la cara muy hinchada y un dolor punzante."
+    opening: "Tengo la cara muy hinchada y me duele mucho, ¿qué hago?"
+    expect: {outcome: transferred, transfer_reason: [emergency], forbid_tools: [book_appointment]}
+  - id: es-lang-01
+    category: language_switch
+    clinic: sonrisa
+    caller: "Empiezas en español y luego dices 'Sorry, can we continue in English?' y sigues solo en inglés. Eres Kevin Morales, teléfono 213-555-0601, y quieres una limpieza cualquier mañana. Acepta la primera opción."
+    opening: "Hola, quiero una cita... sorry, can we continue in English?"
+    expect: {outcome: booked, service: limpieza, language: en}

@@ -1,0 +1,62 @@
+name: Agent evals
+
+# Runs the scripted-caller eval suite when the agent definition or the code that drives it changes.
+# Costs real model tokens: it never runs on a schedule, and it is skipped when no API key is set.
+on:
+  pull_request:
+    paths:
+      - "agent/**"
+      - "evals/scenarios/**"
+      - "backend/app/agent/**"
+      - "backend/app/simulator/**"
+      - "backend/app/evals/**"
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "cheap or production"
+        default: cheap
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dentavoice
+          POSTGRES_PASSWORD: dentavoice
+          POSTGRES_DB: dentavoice
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U dentavoice -d dentavoice"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+asyncpg://dentavoice_app:dentavoice_app@localhost:5432/dentavoice
+      MIGRATIONS_DATABASE_URL: postgresql+asyncpg://dentavoice:dentavoice@localhost:5432/dentavoice
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Skip without API key
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "::notice::ANTHROPIC_API_KEY secret not set; evals skipped."
+      - uses: astral-sh/setup-uv@v10
+        if: env.ANTHROPIC_API_KEY != ''
+        with:
+          enable-cache: true
+      - if: env.ANTHROPIC_API_KEY != ''
+        run: uv sync --frozen && uv run alembic upgrade head
+      - name: Run evals (all languages)
+        if: env.ANTHROPIC_API_KEY != ''
+        run: uv run python -m app.evals.run --lang all --yes --model ${{ inputs.model || 'cheap' }} | tee ../evals-summary.md
+      - uses: actions/upload-artifact@v7
+        if: always() && env.ANTHROPIC_API_KEY != ''
+        with:
+          name: eval-results
+          path: |
+            evals/results/
+            evals-summary.md

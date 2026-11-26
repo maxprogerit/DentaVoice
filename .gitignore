@@ -29,3 +29,6 @@ Thumbs.db
 
 # Local data
 *.log
+
+# Eval run outputs
+evals/results/
