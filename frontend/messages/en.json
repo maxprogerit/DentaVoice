@@ -1,0 +1,16 @@
+{
+  "Metadata": {
+    "title": "DentaVoice",
+    "description": "AI voice receptionist for dental clinics"
+  },
+  "Home": {
+    "title": "DentaVoice",
+    "subtitle": "AI voice receptionist for dental clinics",
+    "systemStatus": "System status",
+    "backend": "Backend API",
+    "database": "Database",
+    "checking": "Checking…",
+    "ok": "OK",
+    "down": "Unavailable"
+  }
+}
