@@ -6,6 +6,7 @@ from typing import Any
 import httpx
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import RedirectResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.api.deps import DB, Admin
@@ -80,5 +81,44 @@ async def google_disconnect(admin: Admin, db: DB) -> dict[str, Any]:
     clinic = await db.get(Clinic, admin.clinic_id)
     assert clinic is not None
     if clinic.scheduling_provider == "google":
+        clinic.scheduling_provider = "in_memory"
+    return {"ok": True}
+
+
+class OpenDentalIn(BaseModel):
+    customer_key: str = Field(min_length=8, max_length=200)
+    op_num: int = Field(ge=1)
+    base_url: str = Field(default="https://api.opendental.com/api/v1", pattern=r"^https://")
+
+
+@router.put("/open-dental")
+async def open_dental_connect(body: OpenDentalIn, admin: Admin, db: DB) -> dict[str, Any]:
+    """Store the clinic's Open Dental customer key (encrypted) and operatory; map practitioners to
+    ProvNums via PUT /api/clinic/practitioners/{id}."""
+    clinic = await db.get(Clinic, admin.clinic_id)
+    assert clinic is not None
+    integration = await db.scalar(
+        select(ClinicIntegration).where(ClinicIntegration.kind == "open_dental")
+    )
+    if integration is None:
+        integration = ClinicIntegration(clinic_id=clinic.id, kind="open_dental")
+        db.add(integration)
+    integration.config = {"op_num": body.op_num, "base_url": body.base_url}
+    integration.secret_enc = cipher_for(clinic.id, clinic.wrapped_dek).encrypt(
+        "clinic_integrations.open_dental", body.customer_key
+    )
+    return {"ok": True}
+
+
+@router.delete("/open-dental")
+async def open_dental_disconnect(admin: Admin, db: DB) -> dict[str, Any]:
+    integration = await db.scalar(
+        select(ClinicIntegration).where(ClinicIntegration.kind == "open_dental")
+    )
+    if integration is not None:
+        await db.delete(integration)
+    clinic = await db.get(Clinic, admin.clinic_id)
+    assert clinic is not None
+    if clinic.scheduling_provider == "open_dental":
         clinic.scheduling_provider = "in_memory"
     return {"ok": True}

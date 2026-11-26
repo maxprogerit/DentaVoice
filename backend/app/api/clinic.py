@@ -2,6 +2,7 @@
 
 import re
 from typing import Any, Literal
+from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException
@@ -152,3 +153,31 @@ async def set_provider(body: ProviderIn, admin: Admin, db: DB) -> dict[str, Any]
             raise HTTPException(409, f"connect {kind} first")
     clinic.scheduling_provider = body.provider
     return {"scheduling_provider": clinic.scheduling_provider}
+
+
+class PractitionerIn(BaseModel):
+    name: str = Field(min_length=2, max_length=200)
+    active: bool = True
+    external_provider_id: str | None = Field(
+        default=None, pattern=r"^\d{1,9}$"
+    )  # Open Dental ProvNum
+    external_calendar_id: str | None = Field(default=None, max_length=320)  # Google calendar id
+
+
+@router.put("/practitioners/{practitioner_id}")
+async def update_practitioner(
+    practitioner_id: UUID, body: PractitionerIn, admin: Admin, db: DB
+) -> dict[str, Any]:
+    p = await db.get(Practitioner, practitioner_id)
+    if p is None:
+        raise HTTPException(404, "not found")
+    p.name, p.active = body.name, body.active
+    p.external_provider_id = body.external_provider_id or None
+    p.external_calendar_id = body.external_calendar_id or None
+    return {
+        "id": str(p.id),
+        "name": p.name,
+        "active": p.active,
+        "external_provider_id": p.external_provider_id,
+        "external_calendar_id": p.external_calendar_id,
+    }

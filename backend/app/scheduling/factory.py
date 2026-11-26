@@ -9,6 +9,7 @@ from app.models import Clinic, ClinicIntegration
 from app.scheduling.base import Interval, SchedulingError, SchedulingProvider
 from app.scheduling.google import GoogleCalendarProvider
 from app.scheduling.memory import in_memory_for
+from app.scheduling.open_dental import OpenDentalProvider
 
 # Tests and evals can pin a provider instance per clinic.
 _overrides: dict[object, SchedulingProvider] = {}
@@ -60,12 +61,17 @@ async def provider_for(
         )
     secret = cipher.decrypt(f"clinic_integrations.{kind}", integration.secret_enc) or ""
 
+    s = get_settings()
     if clinic.scheduling_provider == "google":
-        s = get_settings()
         return GoogleCalendarProvider(
             s.google_client_id,
             s.google_client_secret,
             refresh_token=secret,
             default_calendar_id=str(integration.config.get("calendar_id", "primary")),
         )
-    return UnavailableProvider("open_dental", "Open Dental adapter not available yet")
+    try:
+        return OpenDentalProvider.from_integration(
+            integration.config, secret, s.open_dental_developer_key, clinic.timezone
+        )
+    except SchedulingError as exc:
+        return UnavailableProvider("open_dental", str(exc))

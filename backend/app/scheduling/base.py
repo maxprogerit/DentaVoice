@@ -37,6 +37,9 @@ class ExternalBooking:
     end: datetime
     title: str
     description: str
+    # Practice-management systems (Open Dental) need a patient record; calendars ignore these.
+    patient_name: str = ""
+    patient_phone: str = ""
 
 
 class SchedulingError(Exception):

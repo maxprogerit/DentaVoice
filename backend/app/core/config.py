@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_redirect_uri: str = "http://localhost:3000/api/integrations/google/callback"
 
+    # Open Dental: our developer key (one per vendor); each clinic adds its own customer key.
+    open_dental_developer_key: str = ""
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_csv(cls, value: object) -> object:

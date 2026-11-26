@@ -232,9 +232,12 @@ class SchedulingService:
             end=appt.period.upper,
             title=f"{service['name']} - {display}",
             description=f"Booked by DentaVoice AI receptionist.\nCallback: {phone}\nRef: {str(appt.id)[:8]}",
+            patient_name=name,
+            patient_phone=phone,
         )
 
-    async def find_upcoming(self, patient_name: str, phone: str) -> Appointment | None:
+    async def upcoming(self, patient_name: str, phone: str) -> list[Appointment]:
+        """Future booked appointments matching the phone (blind index) and at least one name token."""
         phone_norm = normalize_phone(phone)
         rows = await self.session.scalars(
             select(Appointment)
@@ -245,14 +248,19 @@ class SchedulingService:
             .order_by(Appointment.period)
         )
         wanted = {t.casefold() for t in patient_name.split()}
+        found = []
         for appt in rows:
             assert appt.period.lower
             if appt.period.lower <= self.now:
                 continue
             stored = self.cipher.decrypt("appointments.patient_name", appt.patient_name_enc) or ""
             if wanted & {t.casefold() for t in stored.split()}:
-                return appt
-        return None
+                found.append(appt)
+        return found
+
+    async def find_upcoming(self, patient_name: str, phone: str) -> Appointment | None:
+        matches = await self.upcoming(patient_name, phone)
+        return matches[0] if matches else None
 
     async def reschedule(
         self, appt: Appointment, new_start_value: str
