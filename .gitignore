@@ -32,3 +32,9 @@ Thumbs.db
 
 # Eval run outputs
 evals/results/
+
+# Terraform
+**/.terraform/
+*.tfstate*
+*.tfvars
+!*.tfvars.example
