@@ -1,5 +1,4 @@
 # infra/
 
-- `caddy/` (Phase 7): Caddyfile for the single-VPS demo deploy (HTTPS).
-- `terraform/` (Phase 5): skeleton for the AWS production design (BAA-eligible services).
-  Documented, not deployed.
+- `deploy/`: single-VPS demo deploy (docker compose + Caddy for HTTPS). Synthetic data only.
+- `terraform/`: AWS production design with BAA-eligible services. Validated, not deployed.

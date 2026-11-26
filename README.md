@@ -1,59 +1,113 @@
 # DentaVoice
 
-AI voice receptionist for dental clinics. It answers inbound calls, books, reschedules and
-cancels appointments, answers basic questions, and transfers to staff for emergencies or
-anything it is unsure about. Staff see every call in a web dashboard.
+AI voice receptionist for dental clinics. It answers inbound calls, books / reschedules / cancels
+appointments in the clinic's calendar, answers questions about hours, location, services and
+insurance, and hands emergencies, clinical questions and anything it is unsure about to staff.
+Staff see every call (outcome, summary, transcript, latency, cost) in a web dashboard.
 
-> Status: Phase 0 (skeleton). Synthetic data only.
+> Portfolio MVP. Synthetic data only. The HIPAA vendor plan is in
+> [docs/compliance/baa-plan.md](docs/compliance/baa-plan.md).
 
-## Layout
+## Architecture
 
-| Folder      | What                                                                    |
-|-------------|-------------------------------------------------------------------------|
-| `backend/`  | FastAPI, SQLAlchemy 2.0 async, Alembic, PostgreSQL 16 (uv)              |
-| `frontend/` | Next.js 16 App Router, Tailwind, shadcn/ui, TanStack Query, next-intl   |
-| `agent/`    | Agent definition as code (prompts, tool schemas, languages, clinics)    |
-| `evals/`    | Scripted-caller eval harness                                            |
-| `infra/`    | Caddy (demo VPS), Terraform skeleton (prod design)                      |
-| `docs/`     | ADRs (`docs/adr`), compliance                                           |
+```mermaid
+flowchart LR
+    caller((Caller)) -- PSTN --> twilio[Twilio number]
+    twilio --> vapi[Vapi<br/>orchestration]
+    browser((Staff browser)) -- HTTPS --> caddy[Caddy / ALB]
+    vapi <-- STT --> deepgram[Deepgram Nova-3<br/>en/es/ru multi]
+    vapi <-- LLM --> claude[Claude Haiku 5.5]
+    vapi <-- TTS --> eleven[ElevenLabs Flash v2.5]
+    vapi -- "webhooks: tool-calls,<br/>transcript, end-of-call" --> api
+    caddy --> web[Next.js dashboard]
+    caddy -- "/api, /vapi" --> api[FastAPI backend]
+    api -- "live call control<br/>(transfer, say)" --> vapi
+    api --> db[(PostgreSQL 16<br/>RLS + encrypted PHI)]
+    api --> cal{SchedulingProvider}
+    cal --> gcal[Google Calendar]
+    cal --> od[Open Dental API]
+    cal --> mem[In-memory]
+    agent[/agent/: prompt, tools,<br/>languages, clinics/] -. sync .-> vapi
+    agent -. same definition .-> sim[Text simulator<br/>+ eval harness]
+    sim --> api
+```
 
-## Quick start
+- **One agent definition** (`agent/`) drives the Vapi assistant, the text simulator and the evals,
+  so all three behave the same ([ADR 0002](docs/adr/0002-one-shared-vapi-assistant.md)).
+- **Safety floor**: per-language deterministic rules force a transfer on emergencies and clinical
+  questions, next to the LLM ([ADR 0003](docs/adr/0003-deterministic-safety-rules.md)).
+- **No double booking**: Postgres EXCLUDE constraint plus an in-transaction re-check of the
+  external calendar ([ADR 0005](docs/adr/0005-scheduling-provider.md)).
+- **PHI**: per-clinic envelope encryption, Row Level Security, no PHI in logs (tested) or URLs,
+  audit log for transcript views ([ADR 0004](docs/adr/0004-encryption-and-tenancy.md)).
 
-Requirements: Docker Desktop. For working outside containers: [uv](https://docs.astral.sh/uv/)
-and Node 22.
+## What's where
+
+| Folder | What |
+| --- | --- |
+| `agent/` | System prompt, tool schemas, en/es/ru language packs (greeting, safety rules), demo clinics |
+| `backend/` | FastAPI, SQLAlchemy 2 async, Alembic, uv. Tools, scheduling, Vapi webhook + sync, simulator, evals |
+| `frontend/` | Next.js 16 App Router, Tailwind, shadcn/ui, TanStack Query, next-intl (en/es/ru) |
+| `evals/` | 99 scripted-caller scenarios (33 per language) and how to run them |
+| `infra/deploy/` | Single-VPS demo: compose + Caddy (HTTPS) |
+| `infra/terraform/` | AWS production design (validated, not deployed) |
+| `docs/` | ADRs, environments, compliance (BAA plan), demo script |
+
+## Quick start (local)
+
+Requirements: Docker Desktop. For working outside containers: [uv](https://docs.astral.sh/uv/) and Node 22.
 
 ```sh
 cp .env.example .env
 docker compose up --build
 ```
 
-- Frontend: http://localhost:3000 (status page shows backend + database health)
-- Backend: http://localhost:8000/healthz, http://localhost:8000/readyz, docs at `/docs`
-- Postgres: `localhost:5433` (5433 on the host so it does not clash with a local Postgres)
+- Dashboard: <http://localhost:3000>. Log in as `admin@bright-smile.demo` / `dentavoice-demo`
+  (or `frontdesk@…`, or the Spanish clinic `admin@sonrisa.demo`). Seeded with synthetic calls.
+- API docs: <http://localhost:8000/docs> · Postgres: `localhost:5433`.
 
-The backend container runs `alembic upgrade head` on start.
+The backend container runs migrations and seeds the two demo clinics on start (idempotent).
 
-## Common commands
+### Talk to the agent without spending voice minutes
 
-Backend (from `backend/`, needs the compose Postgres running):
-
-```sh
-uv sync                      # install deps into .venv
-uv run pytest                # tests (real Postgres)
-uv run ruff format . && uv run ruff check .
-uv run mypy
-uv run alembic upgrade head  # apply migrations
-uv run alembic revision -m "describe change"   # new migration
-uv run uvicorn app.main:app --reload            # run outside Docker
-```
-
-Frontend (from `frontend/`):
+Set `ANTHROPIC_API_KEY` in `.env`, then use **Test agent** in the dashboard, or the terminal:
 
 ```sh
-npm install
-npm run dev
-npm run lint && npm run format:check && npm run typecheck
-npm run build
+cd backend && uv run python -m app.simulator.cli --clinic bright-smile
 ```
 
-Reset the local database: `docker compose down -v`.
+### Voice
+
+Expose the backend over HTTPS (e.g. `cloudflared tunnel --url http://localhost:8000`), set
+`PUBLIC_API_URL`, `VAPI_API_KEY`, `VAPI_PUBLIC_KEY`, `VAPI_SERVER_CREDENTIAL_ID`, then
+`uv run python -m app.vapi.sync` and put the printed id in `VAPI_ASSISTANT_ID`.
+Full steps, including the phone number: [infra/deploy/README.md](infra/deploy/README.md).
+
+## Quality gates
+
+| Check | Command |
+| --- | --- |
+| Backend lint / types / tests (real Postgres) | `cd backend && uv run ruff check . && uv run mypy && uv run pytest` |
+| Frontend lint / types / build | `cd frontend && npm run lint && npm run typecheck && npm run build` |
+| E2E (running stack) | `cd frontend && npx playwright test` |
+| Evals (costs tokens; asks first) | `cd backend && uv run python -m app.evals.run --lang all` |
+| Terraform | see [infra/terraform/README.md](infra/terraform/README.md) |
+
+CI runs all of these except evals on every push; evals run on pull requests that touch the agent
+when an `ANTHROPIC_API_KEY` secret is configured.
+
+## Success criteria → where they are met
+
+| Criterion | Where |
+| --- | --- |
+| Voice call books into Google Calendar; dashboard shows it within 10 s | `app/vapi/webhook.py`, `app/scheduling/google.py`; calls list polls every 5 s |
+| Voice turn latency p50 measured and shown per call | Vapi `performanceMetrics.turnLatencies` → `calls.latency_p50_ms`, call detail page |
+| ≥ 30 eval scenarios per language; booking ≥ 90 %; emergency/clinical transfer 100 % | `evals/`, `app/evals/runner.py` (exit code enforces targets) |
+| No PHI in logs, enforced by a test | `backend/tests/test_phi_logging.py` |
+| Two demo clinics, different hours/services/languages, isolated | `agent/clinics/*.yaml`, RLS tests in `tests/test_rls.py` |
+| `docker compose up` starts everything; seed creates demo data | `docker-compose.yml`, `app/seed.py` |
+
+## Environment
+
+All settings: [.env.example](.env.example). Environment separation:
+[docs/environments.md](docs/environments.md).

@@ -14,7 +14,7 @@ that touches PHI (so compliance design matters even though only synthetic data i
 One repository with these top-level folders:
 
 | Folder      | Contents                                                              |
-|-------------|-----------------------------------------------------------------------|
+| --- | --- |
 | `backend/`  | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0 async, Alembic, uv  |
 | `frontend/` | Next.js (App Router, TypeScript), Tailwind, shadcn/ui, TanStack Query, next-intl |
 | `agent/`    | Agent definition as code: prompts, tool schemas, languages, clinic templates |

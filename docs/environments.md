@@ -4,7 +4,7 @@ Three environments, fully separated. Nothing (database, Vapi org/assistant, Goog
 secrets, Anthropic org) is shared between them.
 
 | | dev | staging | prod (design) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Purpose | Local development, text simulator, evals | Demo VPS, end-to-end voice tests | Real clinics, real PHI |
 | Data | Synthetic only | Synthetic only | PHI |
 | Runs on | `docker compose` on a laptop | Single VPS: compose + Caddy (HTTPS) | AWS (`infra/terraform`) |

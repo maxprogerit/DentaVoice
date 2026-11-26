@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Production image only (Linux build); standalone tracing uses symlinks that Windows may refuse.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   async rewrites() {
     return [
       { source: "/api/:path*", destination: `${backend}/api/:path*` },

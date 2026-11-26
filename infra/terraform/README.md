@@ -4,7 +4,7 @@ A skeleton of how DentaVoice would run with real PHI. It passes `terraform valid
 never been applied. The demo runs on a single VPS instead (`infra/deploy`).
 
 | File | What |
-|---|---|
+| --- | --- |
 | `network.tf` | VPC, 2 public + 2 private subnets, NAT, VPC flow logs (rejects) |
 | `kms.tf` | Customer-managed key, rotation on; encrypts RDS, logs, secrets; wraps per-clinic data keys |
 | `database.tf` | RDS PostgreSQL 16, Multi-AZ, private, encrypted, TLS forced, statement logging off |

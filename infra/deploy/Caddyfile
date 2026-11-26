@@ -1,0 +1,24 @@
+# Single-VPS demo. Caddy gets and renews the TLS certificate for $DOMAIN automatically.
+# No access log is configured on purpose: request lines can carry identifiers.
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), geolocation=(), microphone=(self)"
+		-Server
+	}
+
+	# API and the Vapi webhook go straight to the backend (same origin as the dashboard).
+	@backend path /api/* /vapi/* /readyz /healthz
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
