@@ -212,13 +212,15 @@ async def book_appointment(ctx: ToolContext, args: BookAppointmentArgs) -> ToolR
 
 
 async def reschedule_appointment(ctx: ToolContext, args: RescheduleArgs) -> ToolResult:
-    appt = await ctx.scheduling.find_upcoming(args.patient_name, args.callback_phone)
-    if appt is None:
+    matches = await ctx.scheduling.upcoming(args.patient_name, args.callback_phone)
+    if not matches:
         return ToolResult(
             "No upcoming appointment found for that name and phone number.",
             ok=False,
             facts={"found": False},
         )
+    appt = matches[0]
+    note = _more_note(ctx, matches)
     assert appt.period.lower
     old_start = appt.period.lower.astimezone(ctx.tz)
     appt, practitioner = await ctx.scheduling.reschedule(appt, args.new_start)
@@ -227,7 +229,7 @@ async def reschedule_appointment(ctx: ToolContext, args: RescheduleArgs) -> Tool
     assert appt.period.lower
     new_start = appt.period.lower.astimezone(ctx.tz)
     return ToolResult(
-        f"Moved the appointment from {spoken_time(old_start)} to {spoken_time(new_start)} with {practitioner.name}.",
+        f"Moved the appointment from {spoken_time(old_start)} to {spoken_time(new_start)} with {practitioner.name}.{note}",
         facts={
             "appointment_id": str(appt.id),
             "old_start": old_start.isoformat(),
@@ -238,20 +240,22 @@ async def reschedule_appointment(ctx: ToolContext, args: RescheduleArgs) -> Tool
 
 
 async def cancel_appointment(ctx: ToolContext, args: CancelArgs) -> ToolResult:
-    appt = await ctx.scheduling.find_upcoming(args.patient_name, args.callback_phone)
-    if appt is None:
+    matches = await ctx.scheduling.upcoming(args.patient_name, args.callback_phone)
+    if not matches:
         return ToolResult(
             "No upcoming appointment found for that name and phone number.",
             ok=False,
             facts={"found": False},
         )
+    appt = matches[0]
+    note = _more_note(ctx, matches)
     await ctx.scheduling.cancel(appt)
     _remember_caller(ctx, args.patient_name, args.callback_phone)
     ctx.call.appointment_id = appt.id
     assert appt.period.lower
     start = appt.period.lower.astimezone(ctx.tz)
     return ToolResult(
-        f"Cancelled the appointment on {spoken_time(start)}.",
+        f"Cancelled the appointment on {spoken_time(start)}.{note}",
         facts={
             "appointment_id": str(appt.id),
             "start": start.isoformat(),
@@ -306,6 +310,14 @@ async def transfer_to_staff(ctx: ToolContext, args: TransferArgs) -> ToolResult:
         if not args.callback_phone:
             text += " Ask for the best callback number if you do not have it yet."
     return ToolResult(text, facts={"reason": args.reason, "mode": "callback", "open": open_now})
+
+
+def _more_note(ctx: ToolContext, matches: list[Any]) -> str:
+    """Several upcoming appointments: we act on the soonest and tell the agent about the others."""
+    if len(matches) < 2:
+        return ""
+    others = ", ".join(spoken_time(a.period.lower.astimezone(ctx.tz)) for a in matches[1:4])
+    return f" Note: this was the soonest of {len(matches)} upcoming appointments; the others are {others}. Tell the caller."
 
 
 def _remember_caller(ctx: ToolContext, name: str | None, phone: str | None) -> None:
