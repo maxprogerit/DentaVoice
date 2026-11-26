@@ -1,5 +1,11 @@
-# Local dev stack: `docker compose up`. Copy .env.example to .env first.
+# Local dev stack: `docker compose up --build`. Copy .env.example to .env first.
+# Starts Postgres, runs migrations, seeds the demo clinics (idempotent), backend and frontend.
 name: dentavoice
+
+x-db-urls: &db-urls
+  # Inside the compose network the DB host is "postgres", not localhost.
+  DATABASE_URL: postgresql+asyncpg://dentavoice_app:${APP_DB_PASSWORD:-dentavoice_app}@postgres:5432/${POSTGRES_DB:-dentavoice}
+  MIGRATIONS_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-dentavoice}:${POSTGRES_PASSWORD:-dentavoice}@postgres:5432/${POSTGRES_DB:-dentavoice}
 
 services:
   postgres:
@@ -19,18 +25,18 @@ services:
       retries: 30
 
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
     environment:
-      APP_ENV: ${APP_ENV:-dev}
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
-      # Inside the compose network the DB host is "postgres", not localhost.
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-dentavoice}:${POSTGRES_PASSWORD:-dentavoice}@postgres:5432/${POSTGRES_DB:-dentavoice}
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+      <<: *db-urls
+    command: sh -c "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
       - ./backend:/app   # live reload; the venv lives in /opt/venv so it is not shadowed
+      - ./agent:/agent   # edit prompts/tools without rebuilding
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,7 +44,8 @@ services:
   frontend:
     build: ./frontend
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      # Server-side rewrites proxy /api/* to the backend, so the browser only talks to :3000.
+      BACKEND_INTERNAL_URL: http://backend:8000
       WATCHPACK_POLLING: "true"   # file watching through Windows bind mounts
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
