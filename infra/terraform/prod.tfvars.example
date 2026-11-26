@@ -1,0 +1,5 @@
+environment         = "prod"
+domain_name         = "app.dentavoice.example"
+acm_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/replace-me"
+backend_image       = "123456789012.dkr.ecr.us-east-1.amazonaws.com/dentavoice-backend:1.0.0"
+frontend_image      = "123456789012.dkr.ecr.us-east-1.amazonaws.com/dentavoice-frontend:1.0.0"
