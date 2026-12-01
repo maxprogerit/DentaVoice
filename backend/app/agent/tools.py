@@ -327,7 +327,7 @@ def _remember_caller(ctx: ToolContext, name: str | None, phone: str | None) -> N
     if phone and call.caller_phone_enc is None:
         norm = normalize_phone(phone)
         call.caller_phone_enc = ctx.cipher.encrypt("calls.caller_phone", norm)
-        call.caller_phone_bidx = ctx.cipher.blind_index("phone", norm)
+        call.caller_phone_bidx = ctx.cipher.phone_index(norm)
 
 
 Handler = Callable[[ToolContext, Any], Awaitable[ToolResult]]

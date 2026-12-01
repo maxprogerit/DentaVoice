@@ -189,7 +189,7 @@ class SchedulingService:
                     "appointments.patient_name", patient_name.strip()
                 ),
                 patient_phone_enc=self.cipher.encrypt("appointments.patient_phone", phone_norm),
-                patient_phone_bidx=self.cipher.blind_index("phone", phone_norm),
+                patient_phone_bidx=self.cipher.phone_index(phone_norm),
                 external_provider=self.provider.name,
                 created_by_call_id=call_id,
             )
@@ -242,7 +242,7 @@ class SchedulingService:
         rows = await self.session.scalars(
             select(Appointment)
             .where(
-                Appointment.patient_phone_bidx == self.cipher.blind_index("phone", phone_norm),
+                Appointment.patient_phone_bidx == self.cipher.phone_index(phone_norm),
                 Appointment.status == "booked",
             )
             .order_by(Appointment.period)

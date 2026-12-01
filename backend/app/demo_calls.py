@@ -93,7 +93,7 @@ async def seed_demo_calls(
                         transfer_reason=reason,
                         forced_transfer=reason == "emergency" and rng.random() < 0.5,
                         caller_phone_enc=cipher.encrypt("calls.caller_phone", phone),
-                        caller_phone_bidx=cipher.blind_index("phone", phone),
+                        caller_phone_bidx=cipher.phone_index(phone),
                         patient_name_enc=cipher.encrypt("calls.patient_name", name),
                         summary_enc=cipher.encrypt("calls.summary", summary),
                         transcript_enc=cipher.encrypt("calls.transcript", json.dumps(transcript)),

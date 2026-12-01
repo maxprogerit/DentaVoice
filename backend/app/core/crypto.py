@@ -82,6 +82,10 @@ class FieldCipher:
             self._index_key, field.encode() + b"|" + normalized_value.encode(), hashlib.sha256
         ).digest()
 
+    def phone_index(self, phone: str) -> bytes:
+        """Blind index for phone lookups; equal for every spelling of the same number."""
+        return self.blind_index("phone", phone_match_key(phone))
+
 
 _cipher_cache: dict[tuple[UUID, bytes], FieldCipher] = {}
 
@@ -96,10 +100,20 @@ def cipher_for(clinic_id: UUID, wrapped_dek: bytes) -> FieldCipher:
 
 
 def normalize_phone(raw: str) -> str:
-    """Digits only, keeping a leading +. Good enough for blind-index matching."""
+    """Digits only, keeping a leading +. Storage and display form; lookups use phone_index."""
     raw = raw.strip()
     digits = "".join(ch for ch in raw if ch.isdigit())
     return ("+" if raw.startswith("+") else "") + digits
+
+
+def phone_match_key(raw: str) -> str:
+    """Comparison key for phone numbers: digits only, with the North American country code
+    dropped, so "+1 215-555-0202", "12155550202" and "(215) 555-0202" match. Callers, Vapi
+    caller ID (E.164) and the LLM all spell numbers differently."""
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if len(digits) == 11 and digits.startswith("1"):
+        return digits[1:]
+    return digits
 
 
 def mask_phone(phone: str | None) -> str:
