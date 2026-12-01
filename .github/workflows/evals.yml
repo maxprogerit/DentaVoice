@@ -44,7 +44,7 @@ jobs:
       - name: Skip without API key
         if: env.OPENAI_API_KEY == ''
         run: echo "::notice::OPENAI_API_KEY secret not set; evals skipped."
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0
         if: env.OPENAI_API_KEY != ''
         with:
           enable-cache: true

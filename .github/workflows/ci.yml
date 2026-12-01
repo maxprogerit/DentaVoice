@@ -33,7 +33,7 @@ jobs:
       MIGRATIONS_DATABASE_URL: postgresql+asyncpg://dentavoice:dentavoice@localhost:5432/dentavoice
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
       - run: uv sync --frozen
