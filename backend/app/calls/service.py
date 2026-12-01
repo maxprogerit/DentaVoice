@@ -35,7 +35,10 @@ def derive_outcome(events: list[ToolInvocation]) -> str:
     ok = [e for e in events if e.ok]
     if any(e.tool_name == "transfer_to_staff" for e in ok):
         return "transferred"
-    mutations = [e for e in ok if e.tool_name in _MUTATION_OUTCOME]
+    # A preview (cancel_appointment without confirmed) looked something up but changed nothing.
+    mutations = [
+        e for e in ok if e.tool_name in _MUTATION_OUTCOME and not (e.facts or {}).get("preview")
+    ]
     return _MUTATION_OUTCOME[mutations[-1].tool_name] if mutations else "no_action"
 
 

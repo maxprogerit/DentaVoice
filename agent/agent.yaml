@@ -3,7 +3,7 @@
 #   - the text simulator (backend/app/simulator)
 #   - the eval harness (backend/app/evals)
 # Bump `version` on every behavior change; it is stored on each call record.
-version: 2
+version: 3
 name: dentavoice-receptionist
 
 models:

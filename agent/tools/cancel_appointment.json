@@ -1,13 +1,27 @@
 {
   "name": "cancel_appointment",
-  "description": "Cancel the caller's next upcoming appointment. Read back which appointment will be cancelled and get a clear yes first.",
+  "description": "Only for a caller who wants to cancel and not rebook. Never use it when the caller wants to move an appointment: reschedule_appointment finds and moves the appointment itself. First call it with confirmed false: it finds the appointment and changes nothing. Read that back, get a clear yes, then call it again with confirmed true to cancel.",
   "parameters": {
     "type": "object",
     "properties": {
-      "patient_name": {"type": "string", "description": "Name the appointment was booked under."},
-      "callback_phone": {"type": "string", "description": "Phone number the appointment was booked with."}
+      "patient_name": {
+        "type": "string",
+        "description": "Name the appointment was booked under."
+      },
+      "callback_phone": {
+        "type": "string",
+        "description": "Phone number the appointment was booked with."
+      },
+      "confirmed": {
+        "type": "boolean",
+        "description": "false to look the appointment up for read-back; true only after the caller clearly said yes to cancelling it."
+      }
     },
-    "required": ["patient_name", "callback_phone"],
+    "required": [
+      "patient_name",
+      "callback_phone",
+      "confirmed"
+    ],
     "additionalProperties": false
   }
 }
