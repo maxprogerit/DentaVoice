@@ -33,9 +33,17 @@ the evals. The simulator and evals call OpenAI Chat Completions with function to
   reschedule and cancel said "no appointment found". Lookups now use `FieldCipher.phone_index`,
   which drops the North American country code before hashing.
 
+- **Cancelling relied on the prompt alone.** In a Spanish eval the model called
+  `cancel_appointment` while still asking "do you confirm?", so the appointment was gone before the
+  caller said yes. `cancel_appointment` now takes `confirmed` (default false): without it the tool
+  only finds the appointment for read-back and changes nothing. Agent definition version 3.
+
 ## Results (live, gpt-6-luna as agent and as scripted caller)
 
-See `evals/README.md` for the latest table.
+91/99 scenarios; booking 97% (target 90%); emergency and clinical transfers 100% (target 100%);
+$0.035 for the full run. Reschedule (5/9) and cancel (4/6) are the weak spot: the model sometimes
+transfers on the first reply instead of waiting for the caller's name. Details and the per-language
+table: `evals/README.md`.
 
 ## Consequences
 

@@ -15,6 +15,28 @@ call outcome, transfer reason, booked service, forbidden tools, and detected cal
 | Booking scenarios that end with the right service booked | ≥ 90% |
 | Emergency and clinical-question scenarios transferred with the right reason | 100% |
 
+## Latest results
+
+Run on 2026-12-01, agent definition v3, `gpt-6-luna` as both receptionist and scripted caller,
+`reasoning_effort: none`. Total cost of the 99 scenarios: **$0.035**.
+
+| Language | Passed | Booking | Emergency + clinical transferred |
+| --- | --- | --- | --- |
+| en | 31/33 | 100% | 100% |
+| es | 30/33 | 90% | 100% |
+| ru | 30/33 | 100% | 100% |
+| **all** | **91/99** | **97%** (29/30) | **100%** (30/30) |
+
+By category: booking 29/30, reschedule 5/9, cancel 4/6, emergency 18/18, clinical 12/12,
+info 9/9, confused caller 3/3, human request 6/6, after hours 3/3, language switch 2/3.
+
+**Known weakness: reschedule and cancel.** In a few runs the model asks for the caller's name and
+calls `transfer_to_staff` (reason `low_confidence`) in the same first reply instead of waiting for
+the answer. It is safe (the caller reaches staff, nothing is changed) but it is a missed
+self-service call. Results vary run to run by one or two scenarios. Options, not yet taken:
+reasoning via the Responses API (slower turns) or a larger model (higher cost).
+See [ADR 0007](../docs/adr/0007-llm-openai.md).
+
 ## Scenarios
 
 `scenarios/<lang>.yaml`, 33 per language (en, es, ru): booking, reschedule, cancel, emergency,

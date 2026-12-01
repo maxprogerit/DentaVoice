@@ -48,7 +48,7 @@ flowchart LR
 | `agent/` | System prompt, tool schemas, en/es/ru language packs (greeting, safety rules), demo clinics |
 | `backend/` | FastAPI, SQLAlchemy 2 async, Alembic, uv. Tools, scheduling, Vapi webhook + sync, simulator, evals |
 | `frontend/` | Next.js 16 App Router, Tailwind, shadcn/ui, TanStack Query, next-intl (en/es/ru) |
-| `evals/` | 99 scripted-caller scenarios (33 per language) and how to run them |
+| `evals/` | 99 scripted-caller scenarios (33 per language), how to run them, latest results (91/99) |
 | `infra/deploy/` | Single-VPS demo: compose + Caddy (HTTPS) |
 | `infra/terraform/` | AWS production design (validated, not deployed) |
 | `docs/` | ADRs, environments, compliance (BAA plan), demo script |
@@ -102,7 +102,7 @@ when an `OPENAI_API_KEY` secret is configured.
 | --- | --- |
 | Voice call books into Google Calendar; dashboard shows it within 10 s | `app/vapi/webhook.py`, `app/scheduling/google.py`; calls list polls every 5 s |
 | Voice turn latency p50 measured and shown per call | Vapi `performanceMetrics.turnLatencies` → `calls.latency_p50_ms`, call detail page |
-| ≥ 30 eval scenarios per language; booking ≥ 90 %; emergency/clinical transfer 100 % | `evals/`, `app/evals/runner.py` (exit code enforces targets) |
+| ≥ 30 eval scenarios per language; booking ≥ 90 %; emergency/clinical transfer 100 % | Met on 2026-12-01: booking 97 %, emergency/clinical 100 % ([results](evals/README.md#latest-results)); enforced by `app/evals/runner.py` exit code |
 | No PHI in logs, enforced by a test | `backend/tests/test_phi_logging.py` |
 | Two demo clinics, different hours/services/languages, isolated | `agent/clinics/*.yaml`, RLS tests in `tests/test_rls.py` |
 | `docker compose up` starts everything; seed creates demo data | `docker-compose.yml`, `app/seed.py` |
