@@ -1,12 +1,59 @@
 # DentaVoice
 
-AI voice receptionist for dental clinics. It answers inbound calls, books / reschedules / cancels
-appointments in the clinic's calendar, answers questions about hours, location, services and
-insurance, and hands emergencies, clinical questions and anything it is unsure about to staff.
-Staff see every call (outcome, summary, transcript, latency, cost) in a web dashboard.
+**AI voice receptionist for dental clinics.** It answers the clinic's phone, books, reschedules and
+cancels appointments, answers questions about hours, location, services and insurance, and hands
+emergencies and clinical questions to staff. Every call appears in a staff dashboard with its
+outcome, summary, transcript, latency and cost.
 
-> Portfolio MVP. Synthetic data only. The HIPAA vendor plan is in
-> [docs/compliance/baa-plan.md](docs/compliance/baa-plan.md).
+> Working demo, built solo. Synthetic patient data only; not deployed with real patients.
+> Designed for HIPAA ([BAA plan](docs/compliance/baa-plan.md)), not certified.
+
+![A real voice call in the dashboard](docs/screenshots/voice-call.png)
+
+*A real browser voice call through Vapi: the agent checked availability, read the details back,
+booked only after the caller said "yeah", and the call landed in the dashboard as Booked.*
+
+## Highlights
+
+- **Voice booking end to end.** Vapi (Deepgram speech-to-text, OpenAI GPT-6 Luna, ElevenLabs voice)
+  calls six backend tools over authenticated webhooks: availability, book, reschedule, cancel,
+  clinic info, transfer to staff.
+- **Tested like a product, not a prompt.** 99 scripted-caller scenarios in English, Spanish and
+  Russian run against the real backend and database: booking 97%, emergency and clinical
+  transfers 100%. CI gates changes to the agent. [Results](evals/README.md#latest-results)
+- **The tests caught real bugs.** US numbers in `+1` format did not match stored bookings, and the
+  model could cancel an appointment before the caller said yes. Both are fixed in code, not only in
+  the prompt ([ADR 0007](docs/adr/0007-llm-openai.md)).
+- **Safety floor outside the LLM.** Deterministic per-language rules force a transfer on
+  emergencies, whatever the model decides ([ADR 0003](docs/adr/0003-deterministic-safety-rules.md)).
+- **Built for patient data.** Row Level Security per clinic, per-clinic envelope encryption of
+  transcripts, a test that fails if patient data reaches the logs, an audit log of transcript
+  views, a vendor BAA plan and an AWS Terraform design.
+- **Multi-clinic** with admin and front-desk roles; dashboard in English, Spanish and Russian.
+
+## Measured on a real call
+
+| Metric | Value |
+| --- | --- |
+| Outcome | Booked, details read back and confirmed |
+| Cost | $0.13 for a 1:38 call (about $0.08 per minute) |
+| Turn latency p50 | 5.4 s (LLM 3.8 s average; speech-to-text 0.7 s; voice 0.35 s) |
+
+**Known issues.** Response latency is well above the 1.2 s target, and the time is spent in the LLM
+step; this is the next thing being fixed. Switching a live voice call to Russian did not work yet,
+although the Russian text evals pass.
+
+## Dashboard
+
+![Overview](docs/screenshots/overview.png)
+
+![Calls list](docs/screenshots/calls.png)
+
+*Overview and calls list with seeded synthetic data: the numbers on these two screens are generated,
+not measured.*
+
+**Stack:** Python 3.12, FastAPI, SQLAlchemy 2, PostgreSQL 16, Next.js 16, TypeScript, Tailwind,
+shadcn/ui, Vapi, OpenAI, Docker, GitHub Actions, Terraform.
 
 ## Architecture
 

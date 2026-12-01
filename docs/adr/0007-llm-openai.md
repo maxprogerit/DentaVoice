@@ -47,8 +47,9 @@ table: `evals/README.md`.
 
 ## Consequences
 
-- Vapi's OpenAIModel enum was not re-checked against `api.vapi.ai/api-json` from this environment;
-  the model name follows Vapi's documented examples. `app.vapi.sync` fails loudly if it is rejected.
+- Vapi accepted the assistant with `gpt-6-luna` (2026-12-01), and a real web call booked an
+  appointment end to end. That call measured a turn latency p50 of 5.4 s, most of it in the LLM
+  step (3.8 s average), far above the 1.2 s target: open issue.
 - If reasoning is ever needed with tools, the simulator must move to the Responses API, which
   changes the stored message format.
 - Simulator sessions stored before this change (Anthropic message format) cannot be resumed;

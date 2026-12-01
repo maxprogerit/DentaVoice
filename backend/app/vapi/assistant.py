@@ -3,10 +3,8 @@
 Field names verified against Vapi's OpenAPI spec (https://api.vapi.ai/api-json, 2026-11-26):
 CreateAssistantDTO, OpenAIModel, DeepgramTranscriber, ElevenLabsVoice, CallHookCustomerSpeechTimeout,
 MonitorPlan, Server. Notes:
-- model: provider "openai" + "gpt-6-luna" + reasoningEffort "none" follows Vapi's documented
-  OpenAI assistant examples (docs.vapi.ai, 2026-12-01). The OpenAIModel enum itself was not
-  re-checked against the OpenAPI spec after the move from Anthropic: if sync rejects the model,
-  check https://api.vapi.ai/api-json for the current OpenAIModel.model values.
+- model: provider "openai" + "gpt-6-luna" + reasoningEffort "none". Accepted by Vapi on
+  2026-12-01 (sync succeeded and a real web call booked an appointment).
 - One assistant serves every clinic. Clinic-specific text arrives per call through
   assistantOverrides.variableValues (LiquidJS): {{first_message}}, {{clinic_context}}, {{dv_token}}.
 - There is no top-level silence timeout in the current API; a customer.speech.timeout hook says
