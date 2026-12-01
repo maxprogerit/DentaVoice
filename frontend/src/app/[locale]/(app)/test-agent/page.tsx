@@ -33,7 +33,9 @@ export default function TestAgentPage() {
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [lines]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [lines]);
 
   async function start() {
     const res = await api<{ call_id: string; greeting: string }>("/agent/sessions", {
