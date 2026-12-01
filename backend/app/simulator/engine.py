@@ -193,40 +193,32 @@ class Simulator:
                     state, clinic, call_id, now, result, "low_confidence"
                 )
             _add_usage(state, resp)
-            if resp.stop_reason == "refusal" or not resp.content:
+            if resp.refused or (not resp.text and not resp.tool_calls):
                 return await self._fallback_transfer(
                     state, clinic, call_id, now, result, "out_of_scope"
                 )
-            state["messages"].append({"role": "assistant", "content": resp.content})
-            replies += [
-                b["text"] for b in resp.content if b.get("type") == "text" and b.get("text")
-            ]
-            tool_uses = [b for b in resp.content if b.get("type") == "tool_use"]
-            if not tool_uses:
+            state["messages"].append(resp.message)
+            if resp.text:
+                replies.append(resp.text)
+            if not resp.tool_calls:
                 break
-            tool_results = []
-            for tu in tool_uses:
-                r = await run_tool(
-                    defs, clinic.id, call_id, tu["name"], tu.get("input") or {}, tu["id"], now
-                )
-                block: dict[str, Any] = {
-                    "type": "tool_result",
-                    "tool_use_id": tu["id"],
-                    "content": r.text,
-                }
-                if not r.ok:
-                    block["is_error"] = True
-                tool_results.append(block)
-                result.tool_calls.append(
+            for tc in resp.tool_calls:
+                name = tc["function"]["name"]
+                args = _parse_args(tc["function"].get("arguments"))
+                r = await run_tool(defs, clinic.id, call_id, name, args, tc["id"], now)
+                # Chat Completions has no is_error flag; the prefix tells the model it failed.
+                state["messages"].append(
                     {
-                        "name": tu["name"],
-                        "ok": r.ok,
-                        "input_keys": sorted((tu.get("input") or {}).keys()),
+                        "role": "tool",
+                        "tool_call_id": tc["id"],
+                        "content": r.text if r.ok else f"ERROR: {r.text}",
                     }
                 )
-                if tu["name"] == "transfer_to_staff" and r.ok:
+                result.tool_calls.append(
+                    {"name": name, "ok": r.ok, "input_keys": sorted(args.keys())}
+                )
+                if name == "transfer_to_staff" and r.ok:
                     result.transferred = result.ended = True
-            state["messages"].append({"role": "user", "content": tool_results})
         else:
             return await self._fallback_transfer(
                 state, clinic, call_id, now, result, "low_confidence"
@@ -330,6 +322,18 @@ def _enc(cipher: Any, state: dict[str, Any]) -> bytes:
     blob = cipher.encrypt("simulator_sessions.state", json.dumps(state, ensure_ascii=False))
     assert blob is not None
     return bytes(blob)
+
+
+def _parse_args(raw: Any) -> dict[str, Any]:
+    """Tool arguments arrive as a JSON string; malformed JSON becomes {} and the tool's own
+    validation reports what is missing, so the model can retry."""
+    if isinstance(raw, dict):
+        return raw
+    try:
+        value = json.loads(raw or "{}")
+    except (TypeError, ValueError):
+        return {}
+    return value if isinstance(value, dict) else {}
 
 
 def _add_usage(state: dict[str, Any], resp: LLMResponse) -> None:

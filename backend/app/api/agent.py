@@ -13,7 +13,7 @@ from app.api.deps import DB, Admin
 from app.core.config import get_settings
 from app.models import Clinic
 from app.simulator.engine import Simulator
-from app.simulator.llm import AnthropicLLM
+from app.simulator.llm import OpenAILLM
 from app.vapi.variables import call_variables
 
 router = APIRouter(prefix="/api/agent", tags=["agent"])
@@ -21,7 +21,7 @@ router = APIRouter(prefix="/api/agent", tags=["agent"])
 
 @lru_cache
 def _default_simulator() -> Simulator:
-    return Simulator(get_definition(), AnthropicLLM())
+    return Simulator(get_definition(), OpenAILLM())
 
 
 def get_simulator() -> Simulator:

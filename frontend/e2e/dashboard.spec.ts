@@ -25,7 +25,14 @@ test("calls list opens a call with its transcript", async ({ page }) => {
   await login(page, "admin@bright-smile.demo");
   await page.getByRole("link", { name: "Calls" }).click();
   await expect(page.getByRole("heading", { name: "Calls" })).toBeVisible();
-  await page.locator("tbody tr").first().click();
+  // Role locators skip hidden elements. With cacheComponents, Next keeps the previous route
+  // (Overview, which has its own table) in the DOM but hidden, so a plain "tbody tr" can resolve
+  // to an invisible row from that page.
+  await page
+    .getByRole("row")
+    .filter({ has: page.getByRole("cell") })
+    .first()
+    .click();
   await expect(page.getByText("Transcript", { exact: true })).toBeVisible();
   await expect(
     page.getByText("Viewing this transcript was recorded in the audit log."),

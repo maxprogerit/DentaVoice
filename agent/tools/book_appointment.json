@@ -1,7 +1,7 @@
 {
   "name": "book_appointment",
   "description": "Book an appointment. Call only after reading back the service, date, time and name and getting a clear yes from the caller.",
-  "input_schema": {
+  "parameters": {
     "type": "object",
     "properties": {
       "service_code": {"type": "string", "description": "Service code from the clinic's service list."},

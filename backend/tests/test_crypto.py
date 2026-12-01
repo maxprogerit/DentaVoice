@@ -3,7 +3,14 @@ from uuid import uuid4
 import pytest
 from cryptography.exceptions import InvalidTag
 
-from app.core.crypto import FieldCipher, cipher_for, mask_phone, new_wrapped_dek, normalize_phone
+from app.core.crypto import (
+    FieldCipher,
+    cipher_for,
+    mask_phone,
+    new_wrapped_dek,
+    normalize_phone,
+    phone_match_key,
+)
 
 
 def test_roundtrip_and_binding() -> None:
@@ -41,4 +48,13 @@ def test_blind_index_is_deterministic_per_clinic() -> None:
 def test_phone_helpers() -> None:
     assert normalize_phone(" +1 (555) 123-4567 ") == "+15551234567"
     assert normalize_phone("555.123.4567") == "5551234567"
+
+
+def test_phone_index_matches_every_spelling_of_a_number() -> None:
+    c = cipher_for(uuid4(), new_wrapped_dek())
+    key = c.phone_index("2155550202")
+    for spelling in ("+12155550202", "1 (215) 555-0202", "215.555.0202", "+1 215 555 0202"):
+        assert c.phone_index(spelling) == key, spelling
+    assert c.phone_index("+381641234567") != key
+    assert phone_match_key("+381 64 123 4567") == "381641234567"
     assert mask_phone("+15551234567") == "•••• 4567"

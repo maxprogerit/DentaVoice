@@ -142,7 +142,7 @@ async def _ensure_call(msg: dict[str, Any], clinic_id: UUID, token_lang: str) ->
         if customer:
             norm = normalize_phone(customer)
             call.caller_phone_enc = cipher.encrypt("calls.caller_phone", norm)
-            call.caller_phone_bidx = cipher.blind_index("phone", norm)
+            call.caller_phone_bidx = cipher.phone_index(norm)
         s.add(call)
         return call.id
 

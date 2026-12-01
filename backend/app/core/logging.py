@@ -114,6 +114,6 @@ def configure_logging(level: str = "INFO") -> None:
         logger.handlers = []
         logger.propagate = True
     logging.getLogger("uvicorn.access").disabled = True
-    # The Anthropic/httpx clients log request URLs at INFO; keep them at WARNING.
-    for noisy in ("httpx", "httpcore", "anthropic"):
+    # The OpenAI/httpx clients log request URLs at INFO; keep them at WARNING.
+    for noisy in ("httpx", "httpcore", "openai"):
         logging.getLogger(noisy).setLevel(logging.WARNING)

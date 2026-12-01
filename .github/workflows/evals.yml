@@ -38,23 +38,23 @@ jobs:
       APP_ENV: test
       DATABASE_URL: postgresql+asyncpg://dentavoice_app:dentavoice_app@localhost:5432/dentavoice
       MIGRATIONS_DATABASE_URL: postgresql+asyncpg://dentavoice:dentavoice@localhost:5432/dentavoice
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
     steps:
       - uses: actions/checkout@v7
       - name: Skip without API key
-        if: env.ANTHROPIC_API_KEY == ''
-        run: echo "::notice::ANTHROPIC_API_KEY secret not set; evals skipped."
+        if: env.OPENAI_API_KEY == ''
+        run: echo "::notice::OPENAI_API_KEY secret not set; evals skipped."
       - uses: astral-sh/setup-uv@v10.4.0
-        if: env.ANTHROPIC_API_KEY != ''
+        if: env.OPENAI_API_KEY != ''
         with:
           enable-cache: true
-      - if: env.ANTHROPIC_API_KEY != ''
+      - if: env.OPENAI_API_KEY != ''
         run: uv sync --frozen && uv run alembic upgrade head
       - name: Run evals (all languages)
-        if: env.ANTHROPIC_API_KEY != ''
+        if: env.OPENAI_API_KEY != ''
         run: uv run python -m app.evals.run --lang all --yes --model ${{ inputs.model || 'cheap' }} | tee ../evals-summary.md
       - uses: actions/upload-artifact@v7
-        if: always() && env.ANTHROPIC_API_KEY != ''
+        if: always() && env.OPENAI_API_KEY != ''
         with:
           name: eval-results
           path: |

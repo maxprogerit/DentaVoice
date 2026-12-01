@@ -1,7 +1,7 @@
 # Environments
 
 Three environments, fully separated. Nothing (database, Vapi org/assistant, Google OAuth client,
-secrets, Anthropic org) is shared between them.
+secrets, OpenAI project) is shared between them.
 
 | | dev | staging | prod (design) |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ secrets, Anthropic org) is shared between them.
 | Encryption KEK | Fixed dev value (insecure, automatic) | `ENCRYPTION_KEK` env secret | AWS KMS key wraps per-clinic data keys |
 | Vapi | Dev org, assistant `dentavoice-dev` | Staging org, assistant `dentavoice-staging` | Prod org with HIPAA mode, assistant `dentavoice-prod` (`compliancePlan.hipaaEnabled: true`) |
 | Google OAuth client | Dev project, test users only | Staging project | Prod project, verified OAuth consent screen |
-| Anthropic | Any API org (synthetic data) | Any API org (synthetic data) | HIPAA-ready org under BAA |
+| OpenAI | Any API project (synthetic data) | Any API project (synthetic data) | Org under BAA, Zero Data Retention on the prod project |
 | Secrets | `.env` (gitignored) | `.env` on the VPS, root-only | AWS Secrets Manager → ECS task env |
 | API docs (`/docs`) | On | Off | Off |
 | Cookies | `Secure` off (http://localhost) | `Secure` on | `Secure` on |

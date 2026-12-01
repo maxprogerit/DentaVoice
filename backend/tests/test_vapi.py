@@ -29,7 +29,7 @@ def test_assistant_payload_uses_the_agent_definition(definition: AgentDefinition
     a = build_assistant(
         definition, env="dev", api_base_url="https://api.example", credential_id="cred_1"
     )
-    assert a["model"]["provider"] == "anthropic" and a["model"]["model"] == "claude-haiku-5-5"
+    assert a["model"]["provider"] == "openai" and a["model"]["model"] == "gpt-6-luna"
     assert a["model"]["messages"][0]["content"] == definition.system_prompt
     assert "{{ clinic_context }}" in a["model"]["messages"][0]["content"]
     assert [t["function"]["name"] for t in a["model"]["tools"]] == definition.tools

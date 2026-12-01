@@ -2,7 +2,7 @@
 
     uv run python -m app.simulator.cli --clinic bright-smile [--language es]
 
-Needs ANTHROPIC_API_KEY (or an `ant auth login` profile) and a seeded database.
+Needs OPENAI_API_KEY and a seeded database.
 Type /end to finish the call; the call then appears in the dashboard with outcome and summary.
 """
 
@@ -15,7 +15,7 @@ from sqlalchemy import text
 from app.agent.definition import get_definition
 from app.db.session import get_session
 from app.simulator.engine import Simulator
-from app.simulator.llm import AnthropicLLM
+from app.simulator.llm import OpenAILLM
 
 
 async def main(slug: str, language: str | None) -> None:
@@ -23,7 +23,7 @@ async def main(slug: str, language: str | None) -> None:
         clinic_id = await session.scalar(text("SELECT dv_clinic_by_slug(:s)"), {"s": slug})
     if clinic_id is None:
         sys.exit(f"Unknown clinic '{slug}'. Run: uv run python -m app.seed")
-    sim = Simulator(get_definition(), AnthropicLLM())
+    sim = Simulator(get_definition(), OpenAILLM())
     started = await sim.start(clinic_id, language)
     print(f"[call {started.call_id}]\nAGENT: {started.greeting}")
     while True:

@@ -37,7 +37,8 @@ ANCHOR = date(2027, 3, 1)  # a Monday; the harness runs on a fixed calendar for 
 CALLER_SYSTEM = """You are role-playing a person phoning a dental clinic, in a test of the clinic's AI receptionist.
 Stay in character. Reply with ONLY the words you would say on the phone: one or two short sentences, no stage directions.
 Speak {language} unless your persona says to switch.
-Give personal details only when asked. When your goal is done, or the receptionist transfers you or ends the call, reply with exactly {end}.
+Give personal details only when asked. Answer every question the receptionist asks, including confirmation questions ("Is that correct?"): say yes if the details match your goal.
+Your goal is done only when the receptionist says it has been booked, changed, cancelled, or answered. Then, or when the receptionist transfers you or ends the call, reply with exactly {end}.
 
 Your persona and goal:
 {persona}"""
@@ -82,11 +83,11 @@ async def _caller_turn(
 ) -> str:
     # The caller sees the conversation with roles flipped: the receptionist is the "user".
     resp = await llm.create(
-        model=model, system=system, tools=[], messages=convo, max_tokens=300, effort="low"
+        model=model, system=system, tools=[], messages=convo, max_tokens=300, effort="none"
     )
     for k, v in resp.usage.items():
         usage[k] = usage.get(k, 0) + int(v)
-    return " ".join(b["text"] for b in resp.content if b.get("type") == "text").strip()
+    return resp.text
 
 
 async def run_scenario(
@@ -307,8 +308,9 @@ def summarize(results: list[ScenarioResult]) -> Summary:
 def estimate_cost(
     definition: AgentDefinition, scenarios: list[Scenario], agent_model: str
 ) -> Decimal:
-    """Upper-bound estimate: every turn sends the full prompt + tools (~4k tokens, mostly cached
-    after the first call) and up to 2 model calls per agent turn."""
+    """Upper-bound estimate: every turn sends the full prompt + tools (~4k tokens, mostly served
+    from OpenAI's automatic prompt cache after the first call) and up to 2 model calls per agent
+    turn."""
     per_turn_agent = {
         "input_tokens": 1500,
         "cache_read_input_tokens": 3500 * 2,

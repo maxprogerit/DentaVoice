@@ -1,6 +1,7 @@
 """Reschedule / cancel edge cases through the real tool executor."""
 
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import select
 
@@ -29,7 +30,7 @@ async def _run(
     definition: AgentDefinition,
     clinic: Clinic,
     name: str,
-    args: dict[str, str],
+    args: dict[str, Any],
     key: str,
     now: datetime = MONDAY_10AM_NY,
 ) -> ToolResult:
@@ -46,7 +47,7 @@ async def test_multiple_upcoming_acts_on_soonest_and_says_so(
         definition,
         clinic,
         "cancel_appointment",
-        {"patient_name": "Maria Lopez", "callback_phone": "555 999 8888"},
+        {"patient_name": "Maria Lopez", "callback_phone": "555 999 8888", "confirmed": True},
         "c1",
     )
     assert (
@@ -61,7 +62,7 @@ async def test_cancel_twice_second_finds_nothing(
     definition: AgentDefinition, clinic: Clinic, calendar: InMemoryProvider
 ) -> None:
     await _run(definition, clinic, "book_appointment", _book("2027-01-05T09:00"), "b1")
-    args = {"patient_name": "Maria", "callback_phone": "5559998888"}
+    args = {"patient_name": "Maria", "callback_phone": "5559998888", "confirmed": True}
     assert (await _run(definition, clinic, "cancel_appointment", args, "c1")).ok
     second = await _run(definition, clinic, "cancel_appointment", args, "c2")
     assert not second.ok and "No upcoming appointment" in second.text
@@ -139,3 +140,17 @@ async def test_wrong_name_same_phone_is_not_matched(
         "c1",
     )
     assert not res.ok
+
+
+async def test_cancel_without_confirmation_only_previews(
+    definition: AgentDefinition, clinic: Clinic, calendar: InMemoryProvider
+) -> None:
+    await _run(definition, clinic, "book_appointment", _book("2027-01-05T09:00"), "b1")
+    args = {"patient_name": "Maria Lopez", "callback_phone": "+1 555 999 8888"}
+    preview = await _run(definition, clinic, "cancel_appointment", args, "c1")
+    assert preview.ok and preview.facts["preview"] and "Nothing has been cancelled" in preview.text
+    async with tenant_session(clinic.id) as s:
+        booked = list(await s.scalars(select(Appointment).where(Appointment.status == "booked")))
+    assert len(booked) == 1
+    done = await _run(definition, clinic, "cancel_appointment", {**args, "confirmed": True}, "c2")
+    assert done.ok and "Cancelled" in done.text and "preview" not in done.facts

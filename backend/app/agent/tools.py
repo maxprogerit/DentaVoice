@@ -80,6 +80,9 @@ class RescheduleArgs(_Phone):
 
 class CancelArgs(_Phone):
     patient_name: str = Field(min_length=2, max_length=120)
+    # False (the default) only looks the appointment up, so a call made before the caller said
+    # yes cannot cancel anything. The prompt asks for confirmation; this enforces it.
+    confirmed: bool = False
 
 
 class TransferArgs(BaseModel):
@@ -249,11 +252,18 @@ async def cancel_appointment(ctx: ToolContext, args: CancelArgs) -> ToolResult:
         )
     appt = matches[0]
     note = _more_note(ctx, matches)
+    assert appt.period.lower
+    start = appt.period.lower.astimezone(ctx.tz)
+    if not args.confirmed:
+        return ToolResult(
+            f"Found the appointment on {spoken_time(start)}.{note} Nothing has been cancelled yet. "
+            "Read this back and ask the caller to confirm; only after a clear yes, call "
+            "cancel_appointment again with confirmed true.",
+            facts={"preview": True, "start": start.isoformat(), "service_code": appt.service_code},
+        )
     await ctx.scheduling.cancel(appt)
     _remember_caller(ctx, args.patient_name, args.callback_phone)
     ctx.call.appointment_id = appt.id
-    assert appt.period.lower
-    start = appt.period.lower.astimezone(ctx.tz)
     return ToolResult(
         f"Cancelled the appointment on {spoken_time(start)}.{note}",
         facts={
@@ -327,7 +337,7 @@ def _remember_caller(ctx: ToolContext, name: str | None, phone: str | None) -> N
     if phone and call.caller_phone_enc is None:
         norm = normalize_phone(phone)
         call.caller_phone_enc = ctx.cipher.encrypt("calls.caller_phone", norm)
-        call.caller_phone_bidx = ctx.cipher.blind_index("phone", norm)
+        call.caller_phone_bidx = ctx.cipher.phone_index(norm)
 
 
 Handler = Callable[[ToolContext, Any], Awaitable[ToolResult]]
