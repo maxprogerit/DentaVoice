@@ -5,13 +5,13 @@ description = "DentaVoice backend: Vapi tool webhooks, scheduling, dashboard API
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.1",
-    "anthropic>=2.14.0",
     "argon2-cffi>=25.1.0",
     "asyncpg>=0.32.0",
     "cryptography>=50.0.2",
     "fastapi>=0.165.0",
     "httpx>=0.29.0",
     "jinja2>=3.1.6",
+    "openai>=3.61.0",
     "pydantic>=2",
     "pydantic-settings>=2.16.3",
     "pyjwt>=2.15.1",

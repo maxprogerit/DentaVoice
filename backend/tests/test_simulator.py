@@ -7,19 +7,19 @@ from app.db.session import tenant_session
 from app.models import Call, Clinic
 from app.scheduling.memory import InMemoryProvider
 from app.simulator.engine import Simulator
-from app.simulator.llm import LLMResponse, ScriptedLLM, text, tool_call
+from app.simulator.llm import LLMResponse, ScriptedLLM, refusal, text, tool_call
 from tests.conftest import MONDAY_10AM_NY
 
 
 def _last_tool_result(messages: list[dict[str, Any]]) -> str:
-    content = messages[-1]["content"]
-    return content[0]["content"] if isinstance(content, list) else ""
+    last = messages[-1]
+    return str(last["content"]) if last["role"] == "tool" else ""
 
 
 def booking_script(messages: list[dict[str, Any]]) -> LLMResponse:
     """A scripted 'model' that runs the happy path: availability -> read back -> book."""
     last_user = messages[-1]
-    if isinstance(last_user["content"], str):
+    if last_user["role"] == "user":
         said = last_user["content"].lower()
         if "cleaning" in said:
             return tool_call(
@@ -124,7 +124,7 @@ async def test_emergency_is_forced_to_transfer_without_the_model(
 async def test_refusal_hands_off_to_staff(
     definition: AgentDefinition, clinic: Clinic, calendar: InMemoryProvider
 ) -> None:
-    sim = Simulator(definition, ScriptedLLM(lambda _m: LLMResponse([], "refusal")))
+    sim = Simulator(definition, ScriptedLLM(lambda _m: refusal()))
     started = await sim.start(clinic.id, now=MONDAY_10AM_NY)
     turn = await sim.say(clinic.id, started.call_id, "hello there", now=MONDAY_10AM_NY)
     assert turn.transferred and turn.ended

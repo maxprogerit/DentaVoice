@@ -1,7 +1,7 @@
 # Secret values are set out of band (console/CLI), never through Terraform state.
 locals {
   app_secrets = [
-    "JWT_SECRET", "VAPI_WEBHOOK_SECRET", "VAPI_API_KEY", "ANTHROPIC_API_KEY",
+    "JWT_SECRET", "VAPI_WEBHOOK_SECRET", "VAPI_API_KEY", "OPENAI_API_KEY",
     "GOOGLE_CLIENT_SECRET", "APP_DB_PASSWORD", "DATABASE_URL", "MIGRATIONS_DATABASE_URL",
   ]
 }

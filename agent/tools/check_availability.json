@@ -1,7 +1,7 @@
 {
   "name": "check_availability",
   "description": "Find open appointment slots for a service. Returns up to three options in the clinic's local time. Only offer times returned by this tool.",
-  "input_schema": {
+  "parameters": {
     "type": "object",
     "properties": {
       "service_code": {

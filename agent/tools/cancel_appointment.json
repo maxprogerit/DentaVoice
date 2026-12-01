@@ -1,7 +1,7 @@
 {
   "name": "cancel_appointment",
   "description": "Cancel the caller's next upcoming appointment. Read back which appointment will be cancelled and get a clear yes first.",
-  "input_schema": {
+  "parameters": {
     "type": "object",
     "properties": {
       "patient_name": {"type": "string", "description": "Name the appointment was booked under."},

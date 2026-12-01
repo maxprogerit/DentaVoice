@@ -1,7 +1,7 @@
 {
   "name": "reschedule_appointment",
   "description": "Move the caller's next upcoming appointment to a new slot. Call check_availability first, read back the change, and get a clear yes.",
-  "input_schema": {
+  "parameters": {
     "type": "object",
     "properties": {
       "patient_name": {"type": "string", "description": "Name the appointment was booked under."},

@@ -20,7 +20,9 @@ class Models(BaseModel):
     production: str
     cheap: str
     eval_caller: str
-    effort: Literal["low", "medium", "high"] = "low"
+    # OpenAI reasoning_effort. Must be "none": gpt-6-luna rejects function tools with any other
+    # effort in /v1/chat/completions (verified 2026-12-01), and it is also the fastest for voice.
+    effort: Literal["none"] = "none"
     max_tokens: int = 1024
 
 

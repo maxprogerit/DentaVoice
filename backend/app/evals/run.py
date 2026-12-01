@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from app.agent.definition import get_definition
 from app.evals import scenarios as sc
 from app.evals.runner import BOOKING_TARGET, estimate_cost, run_all, summarize, to_json
-from app.simulator.llm import AnthropicLLM
+from app.simulator.llm import OpenAILLM
 
 
 def _pct(v: float | None) -> str:
@@ -52,7 +52,7 @@ async def main() -> int:
         print("aborted")
         return 2
 
-    llm = AnthropicLLM()
+    llm = OpenAILLM()
     out_dir = sc.evals_dir() / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")

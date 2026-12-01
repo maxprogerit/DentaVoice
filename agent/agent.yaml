@@ -3,20 +3,19 @@
 #   - the text simulator (backend/app/simulator)
 #   - the eval harness (backend/app/evals)
 # Bump `version` on every behavior change; it is stored on each call record.
-version: 1
+version: 2
 name: dentavoice-receptionist
 
 models:
-  # Fastest Claude model Vapi currently lists for provider "anthropic"
-  # (verified against Vapi's OpenAPI AnthropicModel.model enum, 2026-11-26).
-  production: claude-haiku-5-5
+  # OpenAI GPT-6 Luna: OpenAI's fast, low-cost model; Vapi lists it for provider "openai".
+  production: gpt-6-luna
   # Evals default to the cheap model; `--model production` switches.
-  # They are the same model today because Haiku 5.5 is both the fastest and the cheapest.
-  cheap: claude-haiku-5-5
+  # They are the same model today because Luna is both the fastest and the cheapest.
+  cheap: gpt-6-luna
   # The LLM that plays the scripted caller in evals.
-  eval_caller: claude-haiku-5-5
-  # Effort for the receptionist model. Low keeps voice turns fast.
-  effort: low
+  eval_caller: gpt-6-luna
+  # OpenAI reasoning_effort for the receptionist. "none" keeps voice turns fast.
+  effort: none
   max_tokens: 1024
 
 voice:
@@ -30,7 +29,7 @@ limits:
   max_duration_seconds: 300      # cost guardrail: 5 minute hard cap
   silence_timeout_seconds: 20    # customer.speech.timeout hook -> say goodbye + endCall
 
-# Tool schemas live in agent/tools/<name>.json (Anthropic tool format).
+# Tool schemas live in agent/tools/<name>.json (OpenAI function format: name, description, parameters).
 tools:
   - get_clinic_info
   - check_availability

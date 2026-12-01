@@ -37,7 +37,7 @@ resource "aws_eip" "nat" {
   domain = "vpc"
 }
 
-# Outbound for tasks (Vapi, Anthropic, Google APIs). One NAT keeps cost down; one per AZ for HA.
+# Outbound for tasks (Vapi, OpenAI, Google APIs). One NAT keeps cost down; one per AZ for HA.
 resource "aws_nat_gateway" "main" {
   allocation_id = aws_eip.nat.id
   subnet_id     = aws_subnet.public[0].id

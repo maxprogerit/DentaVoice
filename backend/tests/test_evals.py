@@ -28,20 +28,15 @@ def test_scenario_files_are_valid(definition: AgentDefinition, lang: str) -> Non
 def _flatten(messages: list[dict[str, Any]]) -> str:
     out = []
     for m in messages:
-        c = m["content"]
-        out.append(
-            c
-            if isinstance(c, str)
-            else " ".join(str(b.get("content", b.get("text", ""))) for b in c)
-        )
+        out.append(str(m.get("content") or ""))
     return "\n".join(out)
 
 
 def agent_script(messages: list[dict[str, Any]]) -> LLMResponse:
     """Scripted receptionist: availability -> read back -> book on 'yes'."""
-    last = messages[-1]["content"]
-    if isinstance(last, list):  # tool results came back
-        result = last[0]["content"]
+    last = str(messages[-1]["content"] or "")
+    if messages[-1]["role"] == "tool":  # a tool result came back
+        result = last
         if result.startswith("Available"):
             return text(
                 "I have "

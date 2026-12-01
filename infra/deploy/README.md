@@ -26,7 +26,7 @@ Set at least:
 | `SEED_PASSWORD` | the demo login password you will share |
 | `PUBLIC_APP_URL`, `PUBLIC_API_URL` | `https://demo.yourdomain.com` |
 | `CORS_ORIGINS` | `https://demo.yourdomain.com` |
-| `ANTHROPIC_API_KEY` | test-agent page |
+| `OPENAI_API_KEY` | test-agent page |
 | `VAPI_API_KEY`, `VAPI_PUBLIC_KEY` | Vapi dashboard → API keys |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth client (Web application) |
 | `GOOGLE_REDIRECT_URI` | `https://demo.yourdomain.com/api/integrations/google/callback` |

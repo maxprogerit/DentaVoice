@@ -31,10 +31,10 @@ uv run python -m app.evals.run --only en-book-01,en-emergency-03
 uv run python -m app.evals.run --model production         # default is the cheap model
 ```
 
-Needs `ANTHROPIC_API_KEY` and the compose Postgres. Results: `evals/results/<timestamp>-<lang>.json`
+Needs `OPENAI_API_KEY` and the compose Postgres. Results: `evals/results/<timestamp>-<lang>.json`
 (gitignored) plus a Markdown table on stdout. Both the agent and the caller default to
-`claude-haiku-5-5`, so a full 99-scenario run is cents, not dollars; the script prints an
+`gpt-6-luna`, so a full 99-scenario run is cents, not dollars; the script prints an
 upper-bound estimate before it starts.
 
 CI: `.github/workflows/evals.yml` runs the full suite on pull requests that touch the agent,
-scenarios, or the code that drives them, and is skipped when the `ANTHROPIC_API_KEY` secret is absent.
+scenarios, or the code that drives them, and is skipped when the `OPENAI_API_KEY` secret is absent.

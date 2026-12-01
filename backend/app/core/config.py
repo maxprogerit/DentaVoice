@@ -66,8 +66,8 @@ class Settings(BaseSettings):
     vapi_server_credential_id: str = ""  # Bearer credential created in the Vapi dashboard
     vapi_api_base: str = "https://api.vapi.ai"
 
-    # Anthropic (simulator + evals). The SDK reads ANTHROPIC_API_KEY itself.
-    anthropic_api_key: str = ""
+    # OpenAI (simulator + evals). The SDK reads OPENAI_API_KEY itself.
+    openai_api_key: str = ""
 
     # Google Calendar OAuth (per clinic)
     google_client_id: str = ""

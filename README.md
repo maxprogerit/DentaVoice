@@ -16,7 +16,7 @@ flowchart LR
     twilio --> vapi[Vapi<br/>orchestration]
     browser((Staff browser)) -- HTTPS --> caddy[Caddy / ALB]
     vapi <-- STT --> deepgram[Deepgram Nova-3<br/>en/es/ru multi]
-    vapi <-- LLM --> claude[Claude Haiku 5.5]
+    vapi <-- LLM --> llm[OpenAI GPT-6 Luna]
     vapi <-- TTS --> eleven[ElevenLabs Flash v2.5]
     vapi -- "webhooks: tool-calls,<br/>transcript, end-of-call" --> api
     caddy --> web[Next.js dashboard]
@@ -70,7 +70,7 @@ The backend container runs migrations and seeds the two demo clinics on start (i
 
 ### Talk to the agent without spending voice minutes
 
-Set `ANTHROPIC_API_KEY` in `.env`, then use **Test agent** in the dashboard, or the terminal:
+Set `OPENAI_API_KEY` in `.env`, then use **Test agent** in the dashboard, or the terminal:
 
 ```sh
 cd backend && uv run python -m app.simulator.cli --clinic bright-smile
@@ -94,7 +94,7 @@ Full steps, including the phone number: [infra/deploy/README.md](infra/deploy/RE
 | Terraform | see [infra/terraform/README.md](infra/terraform/README.md) |
 
 CI runs all of these except evals on every push; evals run on pull requests that touch the agent
-when an `ANTHROPIC_API_KEY` secret is configured.
+when an `OPENAI_API_KEY` secret is configured.
 
 ## Success criteria → where they are met
 
